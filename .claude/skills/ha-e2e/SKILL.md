@@ -17,3 +17,7 @@ description: Use before a deploy, after changing a card, the bundle or the layou
 The test user and password in `scripts/e2e/ha-auth.ts` exist only inside the throwaway container. Never put real tokens, `.env` contents or data from the live HA into `docker/`, the scenarios or the screenshots. HA is published on `127.0.0.1:18123` only.
 
 The fast, Docker-free renderer (`npm run preview`) uses fake HA stubs and misses nested HA cards; prefer this skill.
+
+## Theme tour
+
+For theme work, `docker compose -f docker/docker-compose.yml run --rm runner npx tsx scripts/e2e/tour.ts desktop|phone [name-filter] [--audit]` (HA must be up with the e2e run's state) screenshots about 30 Home Assistant screens (energy, history, settings, developer tools, profile, ...) in the theme into `preview/out/tour/<device>/`. `--audit` lists stock-blue and stray light elements per page with the CSS variables holding that color. Tile the PNGs into contact sheets (Pillow) to review them quickly. Findings are fixed in `theme/build-theme.ts`, test first.

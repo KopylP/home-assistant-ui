@@ -42,6 +42,10 @@ await openHa({ url: `${base.replace('http', 'ws')}/api/websocket` }, tokens.acce
 
     await call({ type: 'lovelace/config/save', url_path: urlPath, config: JSON.parse(readFileSync(`dist/dashboards/${key}.json`, 'utf8')) })
   }
+
+  // Like the real HA: the theme is the default, so the sidebar and the other HA screens use it too.
+  await call({ type: 'call_service', domain: 'frontend', service: 'reload_themes' })
+  await call({ type: 'call_service', domain: 'frontend', service: 'set_theme', service_data: { name: 'nocturne-brass' } })
 })
 
 // Right after a cold start the template entities are still being created.
