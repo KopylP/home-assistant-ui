@@ -1,0 +1,92 @@
+# Test Home Assistant for the UI: every entity the dashboards use, driven by input_booleans so a scenario
+# can switch devices on, off or "unavailable" (scripts/e2e/scenarios.ts).
+default_config:
+
+frontend:
+  themes: !include_dir_merge_named themes
+
+lovelace:
+  mode: storage
+
+homeassistant:
+  name: Nocturne test
+  unit_system: metric
+  time_zone: Europe/Kyiv
+  language: uk
+
+input_boolean:
+  disco_mode: { name: Disco mode }
+  plug_on: { name: Plug on }
+  plug_up: { name: Plug available, initial: true }
+  plug_stuck: { name: Plug ignores commands }
+  media_on: { name: Media on }
+  bulb1_on: { name: Bulb 1 on }
+  bulb2_on: { name: Bulb 2 on }
+  bulb3_on: { name: Bulb 3 on }
+  bulbs_up: { name: Bulbs available, initial: true }
+  workroom_on: { name: Workroom on }
+
+input_select:
+  disco_effect:
+    name: Disco effect
+    options: [Хвиля, Веселка, Диско, Вогонь, Пульс, Поліція]
+    initial: Диско
+
+input_number:
+  disco_speed: { name: Disco speed, min: 1, max: 10, step: 1, initial: 3 }
+  ink_black: { name: Ink black, min: 0, max: 100, initial: 80 }
+  ink_color: { name: Ink color, min: 0, max: 100, initial: 55 }
+
+template:
+  - switch:
+      - name: Smart plug mini
+        unique_id: smart_plug_mini
+        state: "{{ is_state('input_boolean.plug_on', 'on') }}"
+        availability: "{{ is_state('input_boolean.plug_up', 'on') }}"
+        # plug_stuck simulates a device that never confirms: the command is accepted and ignored.
+        turn_on:
+          - if: [{ condition: state, entity_id: input_boolean.plug_stuck, state: 'off' }]
+            then: [{ action: input_boolean.turn_on, target: { entity_id: input_boolean.plug_on } }]
+        turn_off:
+          - if: [{ condition: state, entity_id: input_boolean.plug_stuck, state: 'off' }]
+            then: [{ action: input_boolean.turn_off, target: { entity_id: input_boolean.plug_on } }]
+  - sensor:
+      - { name: Canon TS3700 series, unique_id: canon_ts3700, state: idle }
+      - { name: Canon TS3700 series black, unique_id: canon_black, unit_of_measurement: "%", state: "{{ states('input_number.ink_black') }}" }
+      - { name: Canon TS3700 series color, unique_id: canon_color, unit_of_measurement: "%", state: "{{ states('input_number.ink_color') }}" }
+  - light:
+      - name: Bedroom chandelier bulb 1
+        unique_id: bulb1
+        state: "{{ is_state('input_boolean.bulb1_on', 'on') }}"
+        availability: "{{ is_state('input_boolean.bulbs_up', 'on') }}"
+        turn_on: { action: input_boolean.turn_on, target: { entity_id: input_boolean.bulb1_on } }
+        turn_off: { action: input_boolean.turn_off, target: { entity_id: input_boolean.bulb1_on } }
+      - name: Bedroom chandelier bulb 2
+        unique_id: bulb2
+        state: "{{ is_state('input_boolean.bulb2_on', 'on') }}"
+        availability: "{{ is_state('input_boolean.bulbs_up', 'on') }}"
+        turn_on: { action: input_boolean.turn_on, target: { entity_id: input_boolean.bulb2_on } }
+        turn_off: { action: input_boolean.turn_off, target: { entity_id: input_boolean.bulb2_on } }
+      - name: Bedroom chandelier bulb 3
+        unique_id: bulb3
+        state: "{{ is_state('input_boolean.bulb3_on', 'on') }}"
+        availability: "{{ is_state('input_boolean.bulbs_up', 'on') }}"
+        turn_on: { action: input_boolean.turn_on, target: { entity_id: input_boolean.bulb3_on } }
+        turn_off: { action: input_boolean.turn_off, target: { entity_id: input_boolean.bulb3_on } }
+      - name: Workroom lightbox
+        unique_id: workroom
+        state: "{{ is_state('input_boolean.workroom_on', 'on') }}"
+        turn_on: { action: input_boolean.turn_on, target: { entity_id: input_boolean.workroom_on } }
+        turn_off: { action: input_boolean.turn_off, target: { entity_id: input_boolean.workroom_on } }
+
+light:
+  - platform: group
+    name: Liustra spalnia
+    unique_id: liustra_group
+    entities: [light.bedroom_chandelier_bulb_1, light.bedroom_chandelier_bulb_2, light.bedroom_chandelier_bulb_3]
+
+media_player:
+  - platform: universal
+    name: The Freestyle SP LFF3CLAXXXH
+    unique_id: freestyle
+    state_template: "{{ 'on' if is_state('input_boolean.media_on', 'on') else 'off' }}"

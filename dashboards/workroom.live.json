@@ -1,0 +1,74 @@
+{
+  "title": "Робоча кімната",
+  "path": "workroom",
+  "type": "sections",
+  "max_columns": 1,
+  "theme": "nocturne-brass",
+  "sections": [
+    {
+      "type": "grid",
+      "cards": [
+        {
+          "type": "custom:button-card",
+          "entity": "light.workroom_lightbox",
+          "triggers_update": "all",
+          "show_icon": false,
+          "show_name": false,
+          "show_state": false,
+          "tap_action": {
+            "action": "toggle"
+          },
+          "hold_action": {
+            "action": "more-info"
+          },
+          "custom_fields": {
+            "box": "[[[ return (function lightboxHtml(states){\n  const s=states['light.workroom_lightbox'];\n  const on=!!s&&s.state==='on';\n  const gone=!s||s.state==='unavailable';\n  const br=on?(s.attributes.brightness||255)/255:0;\n  const c=on&&s.attributes.rgb_color?s.attributes.rgb_color:[255,214,150];\n  const tint=(k)=>'rgb('+c.map(v=>Math.round(v*(1-k)+255*k)).join(',')+')';\n  const rowBg=on?'linear-gradient(180deg,'+tint(0.62)+','+tint(0.38)+')':'linear-gradient(180deg,#d4d2cb,#c2bfb7)';\n  const glow=on?'0 0 '+Math.round(40+60*br)+'px '+Math.round(8+14*br)+'px rgba('+c.join(',')+','+(0.18+0.42*br).toFixed(2)+')':'none';\n  const row='flex:1;background:'+rowBg+';box-shadow:inset 0 2px 8px rgba(0,0,0,.10);';\n  const letter='flex:1;text-align:center;font:800 clamp(26px,7vw,46px)/1 Helvetica Neue,Arial,sans-serif;color:#141414;letter-spacing:0;border-right:1px solid rgba(0,0,0,.07);';\n  const letters=['H','O','M','E','♡'].map((ch,i)=>'<span style=\\''+letter+(i===4?'border-right:none;font-weight:300;':'')+'\\'>'+ch+'</span>').join('');\n  const opacity=gone?'.45':'1';\n  return '<div style=\\'display:flex;justify-content:center;padding:26px 14px 10px;opacity:'+opacity+'\\'>'\n   +'<div style=\\'display:flex;width:min(100%,420px);aspect-ratio:49/39;box-shadow:'+glow+';border-radius:4px;transition:box-shadow .3s\\'>'\n   +'<div style=\\'width:6%;background:linear-gradient(90deg,#2a2a2f,#3a3a40);border-radius:5px 0 0 5px\\'></div>'\n   +'<div style=\\'flex:1;background:#f6f6f3;padding:2.4% 2.4% 2.4% 2.4%;display:flex;flex-direction:column;gap:2.8%;border-radius:0 3px 3px 0\\'>'\n   +'<div style=\\''+row+'\\'></div>'\n   +'<div style=\\''+row+'display:flex;align-items:center\\'>'+letters+'</div>'\n   +'<div style=\\''+row+'\\'></div></div></div></div>';\n})(states); ]]]",
+            "caption": "[[[ return '<div style=\\'display:flex;justify-content:space-between;align-items:baseline;padding:0 22px 20px\\'><span style=\\'font-size:20px;font-weight:600\\'>Лайтбокс</span><span style=\\'font-size:14px;color:#8b8b96\\'>'+(()=>{const s=states['light.workroom_lightbox']; if(!s||s.state==='unavailable') return 'Недоступний'; if(s.state!=='on') return 'Вимкнено'; return 'Увімкнено';})()+'</span></div>'; ]]]"
+          },
+          "styles": {
+            "card": [
+              {
+                "background": "[[[ const s=states['light.workroom_lightbox']; if(!s||s.state!=='on') return '#15151a'; const c=s.attributes.rgb_color||[255,214,150]; return 'radial-gradient(ellipse at 50% 38%, rgba('+c.join(',')+',0.20), #15151a 68%)'; ]]]"
+              },
+              {
+                "border-radius": "28px"
+              },
+              {
+                "padding": "0"
+              },
+              {
+                "border": "none"
+              },
+              {
+                "box-shadow": "none"
+              },
+              {
+                "color": "#f2f2f5"
+              }
+            ],
+            "grid": [
+              {
+                "grid-template-areas": "\"box\" \"caption\""
+              },
+              {
+                "grid-template-columns": "1fr"
+              }
+            ],
+            "custom_fields": {
+              "box": [
+                {
+                  "justify-self": "stretch"
+                }
+              ],
+              "caption": [
+                {
+                  "justify-self": "stretch"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  body{margin:0;background:#0b0b0e;color:#f2f2f5;font-family:Roboto,Arial,sans-serif;--primary-text-color:#f2f2f5;--secondary-text-color:#8b8b96;--card-background-color:#15151a}
+  #root{display:grid;gap:16px;padding:16px;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));max-width:1500px;margin:0 auto;align-items:start}
+  .section{display:flex;flex-direction:column;gap:8px}
+  .grid{display:grid;gap:8px}
+  .native{background:#26262e;border-radius:12px;padding:12px;color:#8b8b96;font-size:13px}
+  #log{white-space:pre;font:11px monospace;color:#ff8080;padding:8px}
+</style></head><body><div id="root"></div><div id="log"></div>
+<script>
+  const log = (m) => { document.getElementById('log').textContent += m + '\n' }
+  window.addEventListener('error', (e) => log('ERROR ' + e.message))
+  window.addEventListener('unhandledrejection', (e) => log('REJECT ' + (e.reason && e.reason.message || e.reason)))
+</script>
+<script src="nocturne-ui.js"></script>
+<script src="button-card.js"></script>
+<script>(() => {
+  const dashboard = __DASHBOARD__
+  const st = (state, attributes = {}) => ({ state, attributes, entity_id: '', last_changed: '', last_updated: '', context: {} })
+  const hass = {
+    states: {
+      'switch.smart_plug_mini': st('off'), 'media_player.the_freestyle_sp_lff3claxxxh': st('off'),
+      'input_boolean.disco_mode': st('on'), 'input_select.disco_effect': st('Диско'), 'input_number.disco_speed': st('1'),
+      'sensor.canon_ts3700_series': st('idle'), 'sensor.canon_ts3700_series_black': st('80'), 'sensor.canon_ts3700_series_color': st('55'),
+      'light.liustra_spalnia': st('on', { entity_id: ['light.b1', 'light.b2', 'light.b3'] }),
+      'light.b1': st('on', { rgb_color: [255, 200, 120] }), 'light.b2': st('off'), 'light.b3': st('unavailable'),
+    },
+    themes: { darkMode: true }, language: 'uk', user: { name: 'x' }, config: {}, localize: (k) => k, callService: () => {}, formatEntityState: (s) => s.state,
+  }
+  const templates = dashboard.button_card_templates || {}
+  const mergeTemplate = (cfg) => {
+    if (!cfg.template || !templates[cfg.template]) return cfg
+    const t = templates[cfg.template]
+    return { ...cfg, styles: { ...cfg.styles, card: [...((t.styles || {}).card || []), ...((cfg.styles || {}).card || [])] } }
+  }
+  function render(cfg) {
+    if (cfg.type === 'custom:button-card') {
+      const el = document.createElement('button-card')
+      el.setConfig(mergeTemplate(cfg)); el.hass = hass
+      return el
+    }
+    if (cfg.type === 'grid') {
+      const el = document.createElement('div'); el.className = 'grid'
+      el.style.gridTemplateColumns = 'repeat(' + (cfg.columns || 1) + ', 1fr)'
+      cfg.cards.forEach((c) => el.appendChild(render(c)))
+      return el
+    }
+    const el = document.createElement('div'); el.className = 'native'; el.textContent = '[' + cfg.type + ']'
+    return el
+  }
+  const view = dashboard.views[0]
+  const root = document.getElementById('root')
+  for (const s of view.sections) {
+    const sec = document.createElement('div'); sec.className = 'section'
+    s.cards.forEach((c) => sec.appendChild(render(c)))
+    root.appendChild(sec)
+  }
+  setTimeout(() => log('NocturneUI loaded: ' + !!window.NocturneUI + ', button-card defined: ' + !!customElements.get('button-card')), 500)
+})()</script></body></html>

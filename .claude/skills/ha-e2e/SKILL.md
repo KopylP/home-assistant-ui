@@ -1,0 +1,19 @@
+---
+name: ha-e2e
+description: Use before a deploy, after changing a card, the bundle or the layout, or when a card looks wrong in HA, to render the dashboards in a real Home Assistant in Docker with simulated device states and look at screenshots.
+---
+
+# End-to-end check in a test Home Assistant
+
+`docker/` holds a throwaway Home Assistant (official image) with every entity the dashboards use, driven by `input_boolean`s, and a runner image (Playwright and Chromium). The runner deploys `dist/` into that HA through the same websocket code as the real deploy (`scripts/ha-ws.ts`), then opens the dashboard at phone, tablet and desktop widths in several device scenarios and checks the page.
+
+## Steps
+
+1. Docker must be running. `scripts/run.sh` builds, starts HA, runs the runner and prints the summary; screenshots land in `preview/out/e2e/<scenario>-<phone|tablet|desktop>.png` (git-ignored). Read the PNGs to judge the layout.
+2. Scenarios live in `scripts/e2e/scenarios.ts` (`all-off`, `all-on`, `stuck` for a switch that never confirms, `unavailable`). Add a scenario there and its expected texts in `EXPECT_TEXT`.
+3. Failures are listed in `preview/out/e2e/problems.txt` and make the run exit 1: missing texts (a broken or missing bundle shows up as missing labels), browser console errors, the unconfirmed-tap check (pending target at once, "Немає відповіді" after 6 s).
+4. `scripts/clean.sh` removes the containers and the test HA storage (`docker compose down -v`).
+
+The test user and password in `scripts/e2e/ha-auth.ts` exist only inside the throwaway container. Never put real tokens, `.env` contents or data from the live HA into `docker/`, the scenarios or the screenshots. HA is published on `127.0.0.1:18123` only.
+
+The fast, Docker-free renderer (`npm run preview`) uses fake HA stubs and misses nested HA cards; prefer this skill.

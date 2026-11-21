@@ -1,0 +1,30 @@
+# UI test environment: a real Home Assistant with the entities in ha-config, plus a runner image with
+# Chromium that deploys the built dashboards into it and takes screenshots. Run: npm run e2e
+services:
+  ha:
+    image: ghcr.io/home-assistant/home-assistant:stable
+    ports: ['127.0.0.1:18123:8123']
+    volumes:
+      - ./ha-config/configuration.yaml:/config/configuration.yaml:ro
+      - ../dist/themes:/config/themes:ro
+      - ../dist/www/nocturne-ui.js:/config/www/nocturne-ui.js:ro
+      - ../preview/vendor/button-card.js:/config/www/button-card.js:ro
+      - ha-storage:/config/.storage
+    healthcheck:
+      test: ['CMD', 'curl', '-sf', 'http://localhost:8123/manifest.json']
+      interval: 5s
+      retries: 60
+
+  runner:
+    build: { context: .., dockerfile: docker/Dockerfile }
+    depends_on: { ha: { condition: service_healthy } }
+    environment:
+      HA_URL: http://ha:8123
+    volumes:
+      - ..:/work
+      - /work/node_modules
+    working_dir: /work
+    command: npx tsx scripts/e2e/run.ts
+
+volumes:
+  ha-storage:

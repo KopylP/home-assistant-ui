@@ -1,0 +1,28 @@
+{
+  "name": "home-assistant-ui",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsx scripts/build.ts",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "deploy": "tsx --env-file-if-exists=.env scripts/deploy.ts",
+    "pull-from-live": "tsx --env-file-if-exists=.env scripts/pull-from-live.ts",
+    "verify": "npm test && npm run typecheck && npm run build",
+    "ha-check": "tsx --env-file-if-exists=.env scripts/ha-check.ts",
+    "e2e": "scripts/fetch-button-card.sh && npm run build && docker compose -f docker/docker-compose.yml up --build --abort-on-container-exit --exit-code-from runner",
+    "e2e:down": "docker compose -f docker/docker-compose.yml down -v",
+    "preview": "scripts/fetch-button-card.sh && tsx scripts/preview.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "@types/ws": "^8.18.2",
+    "esbuild": "^0.28.2",
+    "playwright": "^1.65.1",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.1",
+    "ws": "^8.23.0",
+    "yaml": "^2.9.1"
+  }
+}
