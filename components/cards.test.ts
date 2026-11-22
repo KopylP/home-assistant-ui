@@ -70,6 +70,13 @@ describe('discoCard', () => {
     expect(Object.keys(card.custom_fields as object)).toEqual(['top', 'chips', 'sliders'])
   })
 
+  test('header row has a fixed height so its absolutely positioned title and power button stay visible', () => {
+    const top = (card.custom_fields as { top: { card: { styles: { card: Record<string, string>[] } } } }).top.card
+    const css = Object.assign({}, ...top.styles.card)
+
+    expect(css.height).toBe('44px')
+  })
+
   test('each chip selects its effect on the helper', () => {
     const chips = (card.custom_fields as { chips: { card: { cards: { name: string; tap_action: { service_data: { option: string } } }[] } } }).chips.card.cards
 
