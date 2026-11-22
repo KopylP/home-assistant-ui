@@ -77,6 +77,13 @@ describe('discoCard', () => {
     expect(css.height).toBe('44px')
   })
 
+  test('title is inset from the left edge so the first glyphs are not clipped', () => {
+    const top = (card.custom_fields as { top: { card: { styles: { custom_fields: { title: Record<string, string>[] } } } } }).top.card
+    const css = Object.assign({}, ...top.styles.custom_fields.title)
+
+    expect(css.left).not.toBe('0')
+  })
+
   test('each chip selects its effect on the helper', () => {
     const chips = (card.custom_fields as { chips: { card: { cards: { name: string; tap_action: { service_data: { option: string } } }[] } } }).chips.card.cards
 

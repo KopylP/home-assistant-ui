@@ -67,7 +67,7 @@ export function discoCard(p: { effects: string[] }): CardConfig {
           styles: {
             card: [...transparentCard(), ...entries({ height: '44px' })],
             custom_fields: {
-              title: entries({ position: 'absolute', left: '0', top: '0', 'text-align': 'left' }),
+              title: entries({ position: 'absolute', left: '4px', top: '0', 'text-align': 'left' }),
               power: entries({ position: 'absolute', right: '0', top: '0' }),
             },
           },
