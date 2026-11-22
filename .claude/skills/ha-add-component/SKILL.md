@@ -18,6 +18,9 @@ A component is a typed function in `components/` returning a `CardConfig` (a `cu
 
 ## Rules
 
+- Fields placed with `position: absolute` take no space: give the card a height measured from its content (the clip probe reports it), and never a round guess.
+- Every nested `button-card` has its own `ha-card` with a rounded corner and `overflow: hidden`. Give transparent inner cards `border-radius: 0` or the corner cuts the first glyph of text placed at the edge.
+- After adding or changing a card, view it on the phone screenshot at 3x and run the clip probe on its texts (`ha-e2e`).
 - `triggers_update` lists only the card's own entities, never a shared list copied from another card.
 - State shown after a tap comes from the toggle store, not from per-card variables.
 - Native cards (`tile`, `grid`, `light-brightness`) are passed through as plain config objects.

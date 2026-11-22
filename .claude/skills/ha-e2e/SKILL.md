@@ -18,6 +18,13 @@ The test user and password in `scripts/e2e/ha-auth.ts` exist only inside the thr
 
 The fast, Docker-free renderer (`npm run preview`) uses fake HA stubs and misses nested HA cards; prefer this skill.
 
+## Judging what the screenshots show
+
+- The run checks texts and console errors only. It cannot see a letter cut off, a title pushed out of a card or a missing button. You must look.
+- Look at the phone screenshot, not only desktop, and zoom into the card you changed (crop and enlarge 3-5x with Pillow). Both the desktop view at 1x and a quick glance at the whole page hid the clipped subtitle once.
+- `scripts/probe.sh "<exact text>" [width]` (after `npm run e2e`) opens the bedroom dashboard at 3x, finds every element with that text through shadow roots and reports each ancestor that clips it, by its box or by a rounded corner. It exits 1 on a clip and saves a crop to `preview/out/e2e/probe.png`. Use it as the failing reproduction for a visual bug and as proof after the fix; then still look at the crop.
+- The live HA is not covered by any of this. After a deploy say plainly that only the test HA was seen, and ask for a screenshot of the live card if it matters.
+
 ## Theme tour
 
 For theme work, `docker compose -f docker/docker-compose.yml run --rm runner npx tsx scripts/e2e/tour.ts desktop|phone [name-filter] [--audit]` (HA must be up with the e2e run's state) screenshots about 30 Home Assistant screens (energy, history, settings, developer tools, profile, ...) in the theme into `preview/out/tour/<device>/`. `--audit` lists stock-blue and stray light elements per page with the CSS variables holding that color. Tile the PNGs into contact sheets (Pillow) to review them quickly. Findings are fixed in `theme/build-theme.ts`, test first.
