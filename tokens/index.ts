@@ -41,6 +41,8 @@ export const tokens = {
   radius: { card: '28px' },
   space: { cardPadding: '14px 16px' },
   motion: { fadeMs: 650 },
+  // Unavailable art and controls fade to this; their text never does (design system, States).
+  opacity: { unavailable: 0.45 },
 } as const
 
 export type Tokens = typeof tokens

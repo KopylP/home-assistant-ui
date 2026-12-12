@@ -1,6 +1,6 @@
 import { tokens } from '../tokens/index'
 import { ui } from './js'
-import { entries } from './panel'
+import { entries, unavailableState } from './panel'
 import type { CardConfig } from './types'
 
 const c = tokens.color
@@ -20,7 +20,7 @@ export function printerTile(p: { entity: string; name: string }): CardConfig {
     custom_fields: { ink: ui('inkBars(hass)') },
     state: [
       { value: 'printing', styles: { card: entries({ background: c.printing, color: c.onAccent }), img_cell: entries({ background: c.onAccent }), icon: entries({ color: c.printing }) } },
-      { value: 'unavailable', styles: { card: entries({ opacity: '0.45' }) } },
+      unavailableState({ img_cell: true, custom_fields: ['ink'] }),
     ],
     styles: {
       card: entries({ 'border-radius': '22px', background: c.surface, padding: '12px 14px', height: '76px', border: 'none', 'box-shadow': 'none', color: c.textPrimary }),

@@ -1,6 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { expect, test } from 'vitest'
-import { bedroom, buildDashboards, overview } from './bedroom'
+import { bedroom, bedroomView, buildDashboards, overview } from './bedroom'
 
 type Node = Record<string, any>
 
@@ -87,6 +87,13 @@ test('the bedroom view has three sections and the cards are in the intended orde
   const sections = (bedroom.views[0] as Node).sections as Node[]
 
   expect(sections).toHaveLength(3)
-  expect(sections.map((s) => s.cards.length)).toEqual([1, 1, 2])
   expect(flatten(sections.flatMap((s: Node) => s.cards)).map((c) => c[1]).filter(Boolean)).toContain('switch.smart_plug_mini')
+})
+
+test('the printer sits under the tiles, so the first column is not left short on a tablet', () => {
+  const sections = bedroomView.sections as Node[]
+
+  expect(sections.map((s) => s.cards.length)).toEqual([2, 1, 1])
+  expect(JSON.stringify(sections[0])).toContain('"name":"Принтер"')
+  expect(JSON.stringify(sections[2])).toContain('NocturneUI.discoTitle')
 })

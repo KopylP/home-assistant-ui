@@ -1,7 +1,7 @@
 import { renderIcon } from '../assets/index'
 import { tokens } from '../tokens/index'
 import { act, guard, ui } from './js'
-import { entries } from './panel'
+import { entries, notTappable, unavailableWhen } from './panel'
 import { roundButton } from './round-button'
 import type { CardConfig } from './types'
 
@@ -15,9 +15,13 @@ const FIXED_POSITIONS = [
 
 const frame = () => renderIcon('chandelier', { on: true, warm: c.lampWarm, off: c.lampOff, dark: c.lampDark, brass: c.brass, glow: c.glow })
 
-const swatch = (background: string, data: Record<string, unknown>): CardConfig => ({
+// Taps on an unavailable group would fail: its controls dim and ignore them while every member is unavailable.
+const groupAvailable = 'window.NocturneUI.groupAvailable(hass, this)'
+
+const swatch = (name: string, background: string, data: Record<string, unknown>): CardConfig => ({
   type: 'custom:button-card',
   icon: '',
+  tooltip: name,
   show_name: false,
   show_state: false,
   tap_action: { action: 'perform-action', perform_action: 'light.turn_on', data: { ...data, entity_id: ui('members(hass)') } },
@@ -27,14 +31,15 @@ const swatch = (background: string, data: Record<string, unknown>): CardConfig =
   },
 })
 
-const SWATCHES: [string, Record<string, unknown>][] = [
-  [c.swatchWarm, { color_temp_kelvin: 2700 }],
-  [c.swatchNeutral, { color_temp_kelvin: 4500 }],
-  [c.swatchOrange, { rgb_color: [255, 140, 40] }],
-  [c.swatchPink, { rgb_color: [255, 70, 120] }],
-  [c.swatchViolet, { rgb_color: [160, 90, 255] }],
-  [c.swatchBlue, { rgb_color: [70, 140, 255] }],
-  [c.swatchGreen, { rgb_color: [60, 220, 140] }],
+// The name is the tooltip and what assistive tech reads: the color alone carries no meaning for everyone.
+const SWATCHES: [string, string, Record<string, unknown>][] = [
+  ['Тепле біле', c.swatchWarm, { color_temp_kelvin: 2700 }],
+  ['Нейтральне біле', c.swatchNeutral, { color_temp_kelvin: 4500 }],
+  ['Помаранчевий', c.swatchOrange, { rgb_color: [255, 140, 40] }],
+  ['Рожевий', c.swatchPink, { rgb_color: [255, 70, 120] }],
+  ['Фіолетовий', c.swatchViolet, { rgb_color: [160, 90, 255] }],
+  ['Синій', c.swatchBlue, { rgb_color: [70, 140, 255] }],
+  ['Зелений', c.swatchGreen, { rgb_color: [60, 220, 140] }],
 ]
 
 function bulb(index: number): { card: CardConfig } {
@@ -110,6 +115,7 @@ export function chandelier(p: { group: string }): CardConfig {
                   card: [
                     ...entries({ width: '44px', height: '44px', padding: '0', 'border-radius': '50%', border: 'none', 'box-shadow': 'none' }),
                     { background: guard(`window.NocturneUI.groupOn(hass, this) ? ${JSON.stringify(c.accent)} : ${JSON.stringify(c.black)}`) },
+                    ...unavailableWhen(groupAvailable),
                   ],
                   icon: [{ width: '22px' }, { color: guard(`window.NocturneUI.groupOn(hass, this) ? ${JSON.stringify(c.onAccent)} : ${JSON.stringify(c.textPrimary)}`) }],
                 },
@@ -118,9 +124,9 @@ export function chandelier(p: { group: string }): CardConfig {
             ...bulbs,
           },
           styles: {
-            card: entries({ 'aspect-ratio': '300 / 160', padding: '0', position: 'relative', overflow: 'hidden', border: 'none', 'box-shadow': 'none', background: 'transparent', 'border-radius': '0' }),
+            card: [...entries({ 'aspect-ratio': '300 / 160', padding: '0', position: 'relative', overflow: 'hidden', border: 'none', 'box-shadow': 'none', background: 'transparent', 'border-radius': '0' }), ...notTappable()],
             custom_fields: {
-              frame: entries({ position: 'absolute', left: '0', top: '0', width: '100%' }),
+              frame: [...entries({ position: 'absolute', left: '0', top: '0', width: '100%' }), unavailableWhen(groupAvailable)[0] as Record<string, string>],
               title: entries({ position: 'absolute', left: '16px', top: '14px', 'text-align': 'left' }),
               power: entries({ position: 'absolute', right: '12px', top: '12px' }),
               ...Object.fromEntries(Array.from({ length: BULB_COUNT }, (_, i) => [`b${i}`, bulbPlacement(i)])),
@@ -147,10 +153,11 @@ export function chandelier(p: { group: string }): CardConfig {
           columns: 8,
           square: false,
           cards: [
-            ...SWATCHES.map(([background, data]) => swatch(background, data)),
+            ...SWATCHES.map(([name, background, data]) => swatch(name, background, data)),
             {
               type: 'custom:button-card',
               icon: '',
+              tooltip: 'Усі кольори',
               show_name: false,
               show_state: false,
               tap_action: { action: 'more-info', entity: p.group },
@@ -164,7 +171,7 @@ export function chandelier(p: { group: string }): CardConfig {
       },
     },
     styles: {
-      card: [...entries({ background: c.surface, 'border-radius': tokens.radius.card, padding: '0 0 14px', border: 'none', 'box-shadow': 'none', overflow: 'hidden' }), ...entries({ '--ha-card-background': 'transparent', '--ha-card-box-shadow': 'none', '--ha-card-border-width': '0', '--ha-card-border-radius': '0' })],
+      card: [...entries({ background: c.surface, 'border-radius': tokens.radius.card, padding: '0 0 14px', border: 'none', 'box-shadow': 'none', overflow: 'hidden' }), ...entries({ '--ha-card-background': 'transparent', '--ha-card-box-shadow': 'none', '--ha-card-border-width': '0', '--ha-card-border-radius': '0' }), ...notTappable()],
       grid: entries({ 'grid-template-areas': '"top" "tile" "grid"', 'grid-template-columns': '1fr', 'row-gap': '0' }),
       custom_fields: {
         // The art keeps its phone geometry on wide screens: bulbs have a fixed size, so the art must not stretch.
@@ -177,7 +184,7 @@ export function chandelier(p: { group: string }): CardConfig {
           '--orange-color': c.accent,
           '--warning-color': c.accent,
         }),
-        grid: entries({ width: '100%', padding: '6px 14px 0', 'box-sizing': 'border-box' }),
+        grid: [...entries({ width: '100%', padding: '6px 14px 0', 'box-sizing': 'border-box' }), ...unavailableWhen(groupAvailable)],
       },
     },
   }

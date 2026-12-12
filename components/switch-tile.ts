@@ -1,6 +1,6 @@
 import { tokens } from '../tokens/index'
 import { act, ui } from './js'
-import { entries } from './panel'
+import { entries, unavailableState } from './panel'
 import type { CardConfig } from './types'
 
 const c = tokens.color
@@ -23,7 +23,7 @@ export function switchTile(p: { entity: string; name: string }): CardConfig {
       art: ui(`lampArt(hass, this, ${e})`),
       glow: ui(`lampGlow(hass, this, ${e})`),
     },
-    state: [{ value: 'unavailable', styles: { card: entries({ opacity: '0.45' }) } }],
+    state: [unavailableState({ custom_fields: ['art', 'glow'] })],
     styles: {
       card: entries({
         'aspect-ratio': '1 / 1.12',

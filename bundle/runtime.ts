@@ -69,6 +69,9 @@ export function createRuntime(deps: { storage: Storage; fallback: string[] }) {
     lampGlow: (hass: Hass, card: Card, entity: string) => (register(card), views.lampGlow(hass, store, entity, keyOf(card))),
     chandelierTitle: (hass: Hass, card: Card) => (register(card), views.chandelierTitle(hass, store, members(hass))),
     groupOn: (hass: Hass, card: Card) => (register(card), views.groupOn(hass, store, members(hass))),
+    groupAvailable: (hass: Hass, card: Card) => (register(card), views.groupAvailable(hass, store, members(hass))),
+    // Whether a toggled entity shows as on (pending taps included), for styles that follow the tap at once.
+    switchOn: (hass: Hass, card: Card, entity: string) => (register(card), store.display(hass, entity).on),
     bulb: (hass: Hass, card: Card, index: number) => (register(card), views.bulbStyle(hass, store, members(hass)[index])),
     bulbId: (hass: Hass, index: number) => members(hass)[index],
     bulbToggle: (hass: Hass, card: Card, index: number) => {
@@ -80,9 +83,11 @@ export function createRuntime(deps: { storage: Storage; fallback: string[] }) {
     bulbPosition: (hass: Hass, index: number) => views.bulbPosition(index, members(hass).length),
     groupToggle: (hass: Hass, card: Card) => (register(card), store.toggle(hass, members(hass))),
     brightnessColor: (hass: Hass) => views.brightnessColor(hass, members(hass)),
-    mediaLabel: (hass: Hass, entity: string) => views.mediaLabel(hass.states[entity]?.state),
+    // The tile that shows it is registered by its tap (`toggle`), so the timeout refresh reaches it.
+    mediaLabel: (hass: Hass, entity: string) => views.mediaLabel(store.display(hass, entity), hass.states[entity]?.state),
     printerLabel: (hass: Hass, entity: string) => views.printerLabel(hass.states[entity]?.state),
-    discoTitle: views.discoTitle,
+    // `card` is optional: dashboards saved before it was added call discoTitle(hass).
+    discoTitle: (hass: Hass, card?: Card) => (card && register(card), views.discoTitle(hass, store)),
     inkBars: views.inkBars,
   }
 }

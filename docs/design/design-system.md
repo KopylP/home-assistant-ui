@@ -24,7 +24,7 @@ A rule that tooling checks names its check. A change that breaks a rule here eit
 | Accent and state | `accent` (active, selected), `media` (playing), `printing`, `brass` (art outline), `glow`, `accentGlow` |
 | Lamp and bulb art | `lampWarm`, `lampDark`, `lampOff`, `bulbDefault`, `bulbOff`, `bulbRing*`, `ring` |
 | Shortcuts and ink | `swatch*`, `ink*`, `brightnessFallback` |
-| Shape, space, motion | `radius.card` (28px), `space.cardPadding` (14px 16px), `motion.fadeMs` (650) |
+| Shape, space, motion | `radius.card` (28px), `space.cardPadding` (14px 16px), `motion.fadeMs` (650), `opacity.unavailable` (0.45) |
 
 ## Color and contrast
 
@@ -32,7 +32,9 @@ A rule that tooling checks names its check. A change that breaks a rule here eit
   a new text or control color adds its pair there.
 - Off-state art (`lampOff`, `bulbOff`, about 1.5:1 on `surface`) is deliberately dim. It is decoration: the state is always also said in text.
 - Color never carries a state alone: on/off/unavailable is in the label too (screen readers and colorblind eyes see the text).
-- Dimming with `opacity` (labels 0.7, unavailable cards 0.45) lowers contrast: check the effective color stays readable.
+- Dimming with `opacity` lowers contrast: check the effective color stays readable. Labels sit at 0.7. An unavailable card never dims
+  its text: name and label turn `textSecondary` at full opacity (5.4:1), and only the art and the controls fade to
+  `opacity.unavailable` (`unavailableState` and `unavailableWhen` in `components/panel.ts`, `components/design-rules.test.ts`).
 
 ## Typography
 
@@ -44,7 +46,7 @@ Use the sizes in use; a new size needs a reason in review.
 | Tile name | 18px / 600 (16px in the compact printer row) | `switch-tile.ts`, `media-tile.ts`, `printer-tile.ts` |
 | Subtitle, state | 14px, `textSecondary` or `accent` when active | `views.ts`, `printer-tile.ts` |
 | Tile label | 13px, opacity 0.7 | `switch-tile.ts`, `media-tile.ts` |
-| Chip, meta | 13px / 600, 12px | `disco-card.ts`, ink bars in `views.ts` |
+| Chip, meta | 13px / 600 in a 44px chip, 12px | `disco-card.ts`, ink bars in `views.ts` |
 
 Titles never truncate. The longest Ukrainian string a card can show fits at 390 px (for example «Немає відповіді», «3 з 3 увімкнено»).
 
@@ -60,6 +62,10 @@ Titles never truncate. The longest Ukrainian string a card can show fits at 390 
 
 - A control is at least **44 × 44 px**, with at least 8 px between controls. Hold opens more-info; tap does the obvious action.
 - A tap target never depends on a precise hit on a small icon: the whole tile or button is the target.
+- Only what reacts to a tap shows a pointer: a panel with `tap_action: none` sets `cursor: default` (`notTappable()`).
+- A control that shows only a color or an icon has a name in `tooltip` (the chandelier swatches: «Тепле біле», «Усі кольори»).
+- A native `tile` card always has a `name`, so its title lines up with the button-card tiles next to it.
+  `components/design-rules.test.ts` checks the sizes, the cursor and the names on every managed dashboard.
 
 ## States every card designs
 
@@ -70,7 +76,7 @@ A card that shows or controls an entity designs each state below, and the review
 | on / off | label «Увімкнено» / «Вимкнено», lit or dim art |
 | pending (tapped, not confirmed) | the target state at once, same as confirmed |
 | timed out (no answer in 6 s) | the real state and «Немає відповіді» |
-| unavailable | «Недоступно» (or the device's own wording), card at opacity 0.45, taps ignored |
+| unavailable | «Недоступно» (or the device's own wording) in `textSecondary`, art and controls at `opacity.unavailable`, taps ignored |
 | unknown | a neutral label («Невідомо»), never a blank |
 | entity missing from HA | the same as unavailable, never an error |
 | bundle missing or stale | the card renders empty, never throws (`bundle/smoke.test.ts`) |
@@ -101,10 +107,10 @@ A new component adds its row (`docs-sync-guard.sh` checks it).
 | Component | File | What it is | States it designs |
 |---|---|---|---|
 | Switch tile | `components/switch-tile.ts` | Lamp art, name, label; tap toggles through the store | all of the state table |
-| Media tile | `components/media-tile.ts` | Projector or player: label, volume and play-pause buttons | on/off/playing/paused/idle/unavailable/unknown |
+| Media tile | `components/media-tile.ts` | Projector or player: label, volume and play-pause buttons; tap toggles through the store, buttons dim and ignore taps while off | on/off/playing/paused/idle/buffering, pending, timed out, unavailable, unknown |
 | Printer tile | `components/printer-tile.ts` | Printer state and ink bars | idle/printing/stopped/unavailable/unknown, ink unknown («—») |
-| Chandelier | `components/chandelier.ts` | Group art with one button per bulb, power, brightness, color shortcuts | group states, per-bulb states, members unknown (fallback list) |
-| Disco card | `components/disco-card.ts` | Mode switch, effect chips, speed slider | on/off, selected effect |
+| Chandelier | `components/chandelier.ts` | Group art with one button per bulb, power, brightness, named color shortcuts | group states, per-bulb states, all members unavailable (art and controls dimmed), members unknown (fallback list) |
+| Disco card | `components/disco-card.ts` | Mode switch through the store, effect chips (filled while playing, outlined while off), speed slider | on/off, pending, timed out, unavailable, selected effect |
 | Round button | `components/round-button.ts` | A circular icon button used inside cards | at rest, pressed through button-card |
 | Panel | `components/panel.ts` | The `nocturne_panel` template and transparent inner cards | none of its own |
 
@@ -114,3 +120,4 @@ Controls under 44 px, kept as they are until the owner asks for a visual change 
 
 - Chandelier color shortcuts and the color-wheel button: 34 px (`components/chandelier.ts`, `swatch` and the button after it).
 - Media tile volume buttons: 38 px (`components/media-tile.ts`).
+- Disco speed and chandelier brightness sliders: 36 px tall, HA's own tile feature (`components/disco-card.ts`, `components/chandelier.ts`).

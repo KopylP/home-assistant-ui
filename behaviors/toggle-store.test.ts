@@ -142,3 +142,28 @@ describe('toggle store', () => {
     expect(refreshed).toBeGreaterThan(before)
   })
 })
+
+describe('media players', () => {
+  test('playing, paused, idle and buffering count as on; standby as off', () => {
+    const store = makeStore()
+
+    for (const state of ['playing', 'paused', 'idle', 'buffering', 'on']) expect(store.display(fakeHass({ 'media_player.p': state }), 'media_player.p').on).toBe(true)
+    for (const state of ['off', 'standby']) expect(store.display(fakeHass({ 'media_player.p': state }), 'media_player.p').on).toBe(false)
+  })
+
+  test('a tap on a playing player turns it off, and playing confirms a tap that turned it on', () => {
+    const store = makeStore()
+
+    store.toggle(fakeHass({ 'media_player.p': 'playing' }), ['media_player.p'])
+    expect(calls[0]).toMatchObject({ domain: 'media_player', service: 'turn_off' })
+
+    const other = makeStore()
+
+    other.toggle(fakeHass({ 'media_player.q': 'off' }), ['media_player.q'])
+    expect(other.display(fakeHass({ 'media_player.q': 'playing' }), 'media_player.q')).toEqual({ on: true, status: 'settled' })
+  })
+
+  test('idle stays unknown for other domains', () => {
+    expect(makeStore().display(fakeHass({ 'vacuum.v': 'idle' }), 'vacuum.v').on).toBe(false)
+  })
+})

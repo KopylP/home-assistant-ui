@@ -13,7 +13,7 @@ row and, first, its check.
 | # | Pitfall | Symptom | Rule | Check |
 |---|---|---|---|---|
 | S1 | State changed as a side effect of rendering (the live `_optimistic` flag cleared in `custom_fields`) | A tap flips back at random, depending on when the card re-renders | Rendering never creates or extends pending state; it may only drop an entry the real state confirmed. Taps and the scheduled refresh drive the rest (ADR-0004) | `behaviors/toggle-store.test.ts`, `behaviors/confirmed-toggle.test.ts` |
-| S2 | Toggle logic copied into a card (`window.__opt`, its own `setTimeout`, `localStorage`) | Two cards of one entity disagree; one times out, the other does not | One store per page; cards call `NocturneUI.toggle` / `display` | `dashboards/sync.test.ts` (no card state logic), `components/cards.test.ts` |
+| S2 | Toggle logic copied into a card (`window.__opt`, its own `setTimeout`, `localStorage`), or a card that calls the service itself (the media tile and the disco switch did, until 2026-12) | Two cards of one entity disagree; one times out, the other does not; a tap shows nothing until HA answers | One store per page; cards call `NocturneUI.toggle` / `display` / `switchOn` | `dashboards/sync.test.ts` (no card state logic), `components/cards.test.ts` |
 | S3 | A device that never answers | The UI shows the tapped state forever | Pending ends after 6000 ms; then the real state and «Немає відповіді» | `confirmed-toggle.test.ts` (timeout), e2e scenario `stuck` |
 | S4 | The entity goes unavailable while a tap is pending | The card shows the stale target | Unavailable wins over pending; taps on it are ignored | `confirmed-toggle.test.ts`, e2e scenario `unavailable` |
 | S5 | A wall switch flips the device while a tap is pending | After the timeout the card still shows the target | After confirm or timeout only the real state counts | `confirmed-toggle.test.ts` (external flip), `toggle-store.test.ts` |
@@ -21,6 +21,7 @@ row and, first, its check.
 | S7 | The service call fails | The card keeps the pending target until the timeout without a refresh | A rejected call refreshes the cards | `toggle-store.test.ts` (rejected service call) |
 | S8 | A group's members are unknown (the group is offline) | Bulbs disappear or point at the wrong lights | Live members, then the cached list, then the fallback; never an empty list | `behaviors/chandelier-members.test.ts`, `bundle/runtime.test.ts` |
 | S9 | `triggers_update` copied from another card | The card re-renders on unrelated changes, or misses its own | List only the card's own entities; `'all'` only where members are dynamic (the chandelier) | `components/switch-tile.test.ts`, the scaffold of `ha-add-component`, review |
+| S10 | An entity whose "on" is not `on` (a media player is `playing`, `paused`, `idle`, `buffering`; off is `off` or `standby`) | A tap on a playing player never confirms: pending runs to the timeout and «Немає відповіді» | The store maps each domain's states to on/off before comparing (`realStateOf`) | `behaviors/toggle-store.test.ts` (media players) |
 
 ## The dashboards and the bundle
 

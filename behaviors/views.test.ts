@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, test } from 'vitest'
 import { createToggleStore, type Hass } from './toggle-store'
-import { bulbPosition, bulbStyle, chandelierTitle, discoTitle, inkBar, lampArt, mediaLabel, printerLabel, switchLabel } from './views'
+import { bulbPosition, bulbStyle, chandelierTitle, discoTitle, groupAvailable, inkBar, lampArt, mediaLabel, printerLabel, switchLabel } from './views'
 
 let now = 0
 const store = () => createToggleStore({ clock: () => now, schedule: () => {}, refreshCards: () => {} })
@@ -23,9 +23,18 @@ describe('labels', () => {
     expect(switchLabel({ on: false, status: 'settled' })).toBe('Вимкнено')
   })
 
-  test('media and printer labels map known states and pass unknown ones through', () => {
-    expect(mediaLabel('playing')).toBe('Відтворює')
-    expect(mediaLabel('weird')).toBe('weird')
+  test('media label: the real state when settled, the tapped target at once, the no-answer hint after the timeout', () => {
+    expect(mediaLabel({ on: true, status: 'settled' }, 'playing')).toBe('Відтворює')
+    expect(mediaLabel({ on: true, status: 'settled' }, 'buffering')).toBe('Завантажує')
+    expect(mediaLabel({ on: true, status: 'pending' }, 'off')).toBe('Увімкнено')
+    expect(mediaLabel({ on: false, status: 'pending' }, 'playing')).toBe('Вимкнено')
+    expect(mediaLabel({ on: false, status: 'timed-out' }, 'off')).toBe('Немає відповіді')
+    expect(mediaLabel({ on: false, status: 'unavailable' }, undefined)).toBe('Недоступний')
+  })
+
+  test('a state without a Ukrainian label reads as unknown, never as the raw English state', () => {
+    expect(mediaLabel({ on: false, status: 'settled' }, 'weird')).toBe('Невідомо')
+    expect(printerLabel('weird')).toBe('Невідомо')
     expect(printerLabel('printing')).toBe('Друкує')
     expect(printerLabel(undefined)).toBe('Недоступний')
   })
@@ -90,8 +99,8 @@ describe('disco and printer', () => {
   test('disco title shows the effect only while on', () => {
     const hass = hassOf({ 'input_boolean.disco_mode': { state: 'on' }, 'input_select.disco_effect': { state: 'Хвиля' } })
 
-    expect(discoTitle(hass)).toContain('Хвиля')
-    expect(discoTitle(hassOf({ 'input_boolean.disco_mode': { state: 'off' }, 'input_select.disco_effect': { state: 'Хвиля' } }))).toContain('Вимкнено')
+    expect(discoTitle(hass, store())).toContain('Хвиля')
+    expect(discoTitle(hassOf({ 'input_boolean.disco_mode': { state: 'off' }, 'input_select.disco_effect': { state: 'Хвиля' } }), store())).toContain('Вимкнено')
   })
 
   test('ink bar clamps to 0-100 and shows a dash for a non number', () => {
@@ -116,4 +125,31 @@ describe('bulb position', () => {
 
 test('a timed-out switch says there was no response', () => {
   expect(switchLabel({ on: false, status: 'timed-out' })).toBe('Немає відповіді')
+})
+
+describe('disco mode goes through the toggle store', () => {
+  const off = hassOf({ 'input_boolean.disco_mode': { state: 'off' }, 'input_select.disco_effect': { state: 'Хвиля' } })
+
+  test('a tap shows the effect at once, and the no-answer hint when the mode never turns on', () => {
+    const s = store()
+
+    s.toggle(off, ['input_boolean.disco_mode'])
+    expect(discoTitle(off, s)).toContain('Хвиля')
+    now += 7000
+    expect(discoTitle(off, s)).toContain('Немає відповіді')
+  })
+
+  test('an unavailable mode says so', () => {
+    expect(discoTitle(hassOf({ 'input_boolean.disco_mode': { state: 'unavailable' } }), store())).toContain('Недоступно')
+  })
+})
+
+describe('group availability', () => {
+  const ids = ['light.a', 'light.b']
+
+  test('the group is unavailable only when every member is', () => {
+    expect(groupAvailable(hassOf({ 'light.a': { state: 'unavailable' }, 'light.b': { state: 'off' } }), store(), ids)).toBe(true)
+    expect(groupAvailable(hassOf({ 'light.a': { state: 'unavailable' } }), store(), ids)).toBe(false)
+    expect(groupAvailable(hassOf({}), store(), [])).toBe(false)
+  })
 })

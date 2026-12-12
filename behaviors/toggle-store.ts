@@ -16,10 +16,18 @@ export type StoreDeps = {
 
 const REFRESH_MARGIN_MS = 100
 
+// A media player that is on reports what it does (sync pitfall S10); standby is off.
+const MEDIA_ON = new Set(['playing', 'paused', 'idle', 'buffering'])
+
 export function realStateOf(hass: Hass, entity: string): RealState {
   const state = hass.states[entity]?.state
 
   if (state === 'on' || state === 'off' || state === 'unavailable') return state
+
+  if (entity.startsWith('media_player.') && state !== undefined) {
+    if (MEDIA_ON.has(state)) return 'on'
+    if (state === 'standby') return 'off'
+  }
 
   return state === undefined ? 'unavailable' : 'unknown'
 }

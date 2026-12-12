@@ -12,6 +12,7 @@ const MEDIA_LABELS: Record<string, string> = {
   playing: 'Відтворює',
   paused: 'Пауза',
   standby: 'Очікує',
+  buffering: 'Завантажує',
   unavailable: 'Недоступний',
   unknown: 'Невідомо',
 }
@@ -32,16 +33,20 @@ export function switchLabel(display: Display): string {
   return display.on ? 'Увімкнено' : 'Вимкнено'
 }
 
-export function mediaLabel(state: string | undefined): string {
-  const key = state ?? 'unavailable'
+const UNKNOWN = 'Невідомо'
 
-  return MEDIA_LABELS[key] ?? key
+// A tap shows its target at once and the no-answer hint after the timeout, as on a switch; once settled, the label
+// says what the player does. A state without a Ukrainian label reads as unknown, never as the raw English state.
+export function mediaLabel(display: Display, state: string | undefined): string {
+  if (display.status === 'unavailable') return 'Недоступний'
+
+  if (display.status !== 'settled') return switchLabel(display)
+
+  return MEDIA_LABELS[state ?? 'unavailable'] ?? UNKNOWN
 }
 
 export function printerLabel(state: string | undefined): string {
-  const key = state ?? 'unavailable'
-
-  return PRINTER_LABELS[key] ?? key
+  return PRINTER_LABELS[state ?? 'unavailable'] ?? UNKNOWN
 }
 
 function titleBlock(title: string, subtitle: string, active: boolean): string {
@@ -64,6 +69,11 @@ export function chandelierTitle(hass: Hass, store: ToggleStore, ids: string[]): 
 
 export function groupOn(hass: Hass, store: ToggleStore, ids: string[]): boolean {
   return ids.some((id) => store.display(hass, id).on)
+}
+
+// A group is available while at least one member is: an unavailable group dims its controls and ignores taps.
+export function groupAvailable(hass: Hass, store: ToggleStore, ids: string[]): boolean {
+  return ids.some((id) => store.display(hass, id).status !== 'unavailable')
 }
 
 export type BulbStyle = { background: string; boxShadow: string; border: string; opacity: string }
@@ -135,11 +145,15 @@ export function lampGlow(hass: Hass, store: ToggleStore, entity: string, key: st
   )
 }
 
-export function discoTitle(hass: Hass): string {
-  const on = hass.states['input_boolean.disco_mode']?.state === 'on'
-  const effect = hass.states['input_select.disco_effect']?.state ?? ''
+export const DISCO_MODE = 'input_boolean.disco_mode'
 
-  return titleBlock('Диско', on ? effect : 'Вимкнено', on)
+// The mode switch goes through the toggle store, so the title follows a tap at once and says when the mode never came on.
+export function discoTitle(hass: Hass, store: ToggleStore): string {
+  const display = store.display(hass, DISCO_MODE)
+  const effect = hass.states['input_select.disco_effect']?.state ?? ''
+  const subtitle = display.status === 'settled' || display.status === 'pending' ? (display.on ? effect : 'Вимкнено') : switchLabel(display)
+
+  return titleBlock('Диско', subtitle, display.on && display.status !== 'timed-out')
 }
 
 export function inkBar(letter: string, fill: string, raw: string | undefined): string {

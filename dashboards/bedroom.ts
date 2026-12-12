@@ -31,13 +31,12 @@ export const bedroomView = {
             mediaTile({ entity: FREESTYLE, name: 'Freestyle', icon: 'mdi:projector' }),
           ],
         },
+        // Under the tiles, so on a tablet the first column is about as tall as the chandelier next to it.
+        printerTile({ entity: 'sensor.canon_ts3700_series', name: 'Принтер' }),
       ],
     },
     { type: 'grid', cards: [chandelier({ group: 'light.liustra_spalnia' })] },
-    {
-      type: 'grid',
-      cards: [discoCard({ effects: DISCO_EFFECTS }), printerTile({ entity: 'sensor.canon_ts3700_series', name: 'Принтер' })],
-    },
+    { type: 'grid', cards: [discoCard({ effects: DISCO_EFFECTS })] },
   ],
 }
 

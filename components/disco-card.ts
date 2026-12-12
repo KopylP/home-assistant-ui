@@ -1,21 +1,24 @@
+import { DISCO_MODE } from '../behaviors/views'
 import { tokens } from '../tokens/index'
-import { js, ui } from './js'
-import { entries, PANEL_TEMPLATE, transparentCard } from './panel'
+import { act, guard, q, ui } from './js'
+import { entries, notTappable, PANEL_TEMPLATE, transparentCard } from './panel'
 import { roundButton } from './round-button'
 import type { CardConfig } from './types'
 
 const c = tokens.color
-const MODE = 'input_boolean.disco_mode'
+const MODE = DISCO_MODE
 const EFFECT = 'input_select.disco_effect'
 const SPEED = 'input_number.disco_speed'
 const TRIGGERS = [MODE, EFFECT, SPEED]
 
-const whenActive = (test: string, active: string, idle: string) => js(`return ${test} ? ${JSON.stringify(active)} : ${JSON.stringify(idle)};`)
+// The mode as shown, a tap included: it goes through the toggle store like every switch (sync pitfall S2).
+const modeOn = `window.NocturneUI.switchOn(hass, this, ${q(MODE)})`
+const pick = (test: string, yes: string, no: string, fallback = no) => guard(`${test} ? ${q(yes)} : ${q(no)}`, q(fallback))
 
-const modeOn = `states[${JSON.stringify(MODE)}].state==='on'`
-
+// A selected chip is filled while the mode is on and outlined while it is off: the fill means "playing now".
 function chip(effect: string): CardConfig {
-  const selected = `states[${JSON.stringify(EFFECT)}].state===${JSON.stringify(effect)}`
+  const selected = `states[${q(EFFECT)}].state===${q(effect)}`
+  const playing = `(${selected} && ${modeOn})`
 
   return {
     type: 'custom:button-card',
@@ -25,7 +28,12 @@ function chip(effect: string): CardConfig {
     triggers_update: TRIGGERS,
     tap_action: { action: 'call-service', service: 'input_select.select_option', service_data: { entity_id: EFFECT, option: effect } },
     styles: {
-      card: [...entries({ 'border-radius': '999px', border: 'none', 'box-shadow': 'none', padding: '7px 0' }), { background: whenActive(selected, c.accent, c.chipOff) }, { color: whenActive(selected, c.onAccent, c.textPrimary) }],
+      card: [
+        ...entries({ 'border-radius': '999px', border: 'none', height: '44px', padding: '0' }),
+        { background: pick(playing, c.accent, c.chipOff) },
+        { color: guard(`${playing} ? ${q(c.onAccent)} : ${selected} ? ${q(c.accent)} : ${q(c.textPrimary)}`, q(c.textPrimary)) },
+        { 'box-shadow': pick(`(${selected} && !${modeOn})`, `inset 0 0 0 1.5px ${c.accent}`, 'none') },
+      ],
       name: entries({ 'font-size': '13px', 'font-weight': '600' }),
     },
   }
@@ -51,21 +59,21 @@ export function discoCard(p: { effects: string[] }): CardConfig {
           triggers_update: TRIGGERS,
           tap_action: { action: 'none' },
           custom_fields: {
-            title: ui('discoTitle(hass)'),
+            title: ui('discoTitle(hass, this)'),
             power: {
               do_not_eval: true,
               card: {
-                ...roundButton({ size: 44, background: c.black, icon: 'mdi:disc-player', entity: MODE, tapAction: { action: 'toggle' } }),
+                ...roundButton({ size: 44, background: c.black, icon: 'mdi:disc-player', entity: MODE, tapAction: { action: 'javascript', javascript: act(`toggle(hass, this, [${q(MODE)}])`) } }),
                 triggers_update: TRIGGERS,
                 styles: {
-                  card: [...entries({ width: '44px', height: '44px', padding: '0', 'border-radius': '50%', border: 'none', 'box-shadow': 'none' }), { background: whenActive(modeOn, c.accent, c.black) }],
-                  icon: [{ width: '22px' }, { color: whenActive(modeOn, c.onAccent, c.textPrimary) }],
+                  card: [...entries({ width: '44px', height: '44px', padding: '0', 'border-radius': '50%', border: 'none', 'box-shadow': 'none' }), { background: pick(modeOn, c.accent, c.black) }],
+                  icon: [{ width: '22px' }, { color: pick(modeOn, c.onAccent, c.textPrimary) }],
                 },
               },
             },
           },
           styles: {
-            card: [...transparentCard(), ...entries({ height: '48px', 'border-radius': '0' })],
+            card: [...transparentCard(), ...entries({ height: '48px', 'border-radius': '0' }), ...notTappable()],
             custom_fields: {
               title: entries({ position: 'absolute', left: '0', top: '0', 'text-align': 'left' }),
               power: entries({ position: 'absolute', right: '0', top: '0' }),
@@ -74,9 +82,10 @@ export function discoCard(p: { effects: string[] }): CardConfig {
         },
       },
       chips: { do_not_eval: true, card: { type: 'grid', columns: 3, square: false, cards: p.effects.map(chip) } },
-      sliders: { card: { type: 'tile', entity: SPEED, color: 'amber', features: [{ type: 'numeric-input', style: 'slider' }], features_position: 'inline', vertical: false } },
+      sliders: { card: { type: 'tile', entity: SPEED, name: 'Швидкість', color: 'amber', features: [{ type: 'numeric-input', style: 'slider' }], features_position: 'inline', vertical: false } },
     },
     styles: {
+      card: notTappable(),
       grid: entries({ 'grid-template-areas': '"top" "chips" "sliders"', 'grid-template-columns': '1fr', 'row-gap': '8px' }),
       custom_fields: {
         top: entries({ width: '100%' }),
