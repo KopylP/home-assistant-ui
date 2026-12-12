@@ -1,63 +1,13 @@
 // Checks that keep the parts of the UI in step with each other (docs/design/sync-pitfalls.md). Each test names the pitfall it guards.
 import { readFileSync } from 'node:fs'
 import { describe, expect, test } from 'vitest'
-import { parse } from 'yaml'
 import { createRuntime } from '../bundle/runtime'
 import { DASHBOARDS } from '../scripts/dashboards'
+import { entitiesOf, slug, testHaEntities } from '../scripts/test-ha'
 import { buildDashboards } from './bedroom'
 
 const dashboards = buildDashboards()
 const texts = Object.entries(dashboards).map(([key, config]) => [key, JSON.stringify(config)] as const)
-
-// Keys whose value is a service ("light.turn_on"), not an entity.
-const SERVICE_KEYS = new Set(['action', 'perform_action', 'service'])
-const ENTITY_ID = /\b(?:switch|light|media_player|sensor|binary_sensor|input_boolean|input_select|input_number|input_text|input_button|script|scene|fan|cover|climate|lock|vacuum|camera|button|select|number|person|device_tracker|weather|sun|zone)\.[a-z0-9_]+\b/g
-
-function services(value: unknown, out = new Set<string>()): Set<string> {
-  if (Array.isArray(value)) value.forEach((item) => services(item, out))
-  else if (value && typeof value === 'object') {
-    for (const [key, child] of Object.entries(value)) {
-      if (SERVICE_KEYS.has(key) && typeof child === 'string' && child.includes('.')) out.add(child)
-      else services(child, out)
-    }
-  }
-
-  return out
-}
-
-function entitiesOf(config: unknown): string[] {
-  const used = new Set(JSON.stringify(config).match(ENTITY_ID) ?? [])
-
-  services(config).forEach((service) => used.delete(service))
-
-  return [...used].sort()
-}
-
-// Home Assistant names a YAML-defined entity after the slug of its name; helpers after their key.
-const slug = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '')
-
-function testHaEntities(): Set<string> {
-  // `!include_dir_merge_named` only loads themes; the test reads entities, so the tag resolves to its path.
-  const include = { tag: '!include_dir_merge_named', resolve: (path: string) => path }
-  const config = parse(readFileSync('docker/ha-config/configuration.yaml', 'utf8'), { customTags: [include] }) as Record<string, any>
-  const ids = new Set<string>()
-
-  for (const domain of ['input_boolean', 'input_select', 'input_number', 'input_text', 'input_button']) {
-    Object.keys(config[domain] ?? {}).forEach((key) => ids.add(`${domain}.${key}`))
-  }
-
-  for (const block of config.template ?? []) {
-    for (const [domain, items] of Object.entries(block as Record<string, { name: string }[]>)) {
-      items.forEach((item) => ids.add(`${domain}.${slug(item.name)}`))
-    }
-  }
-
-  for (const domain of ['light', 'switch', 'media_player', 'sensor']) {
-    for (const item of (config[domain] ?? []) as { name?: string }[]) if (item.name) ids.add(`${domain}.${slug(item.name)}`)
-  }
-
-  return ids
-}
 
 describe('dashboards and the bundle', () => {
   const runtime = createRuntime({ storage: { getItem: () => null, setItem: () => {} }, fallback: [] }) as Record<string, unknown>

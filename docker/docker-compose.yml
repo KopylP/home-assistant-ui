@@ -3,6 +3,8 @@
 services:
   ha:
     image: ghcr.io/home-assistant/home-assistant:stable
+    # configuration.yaml includes automations.yaml, which the config API writes: start from an empty one.
+    entrypoint: ['/bin/sh', '-c', "[ -f /config/automations.yaml ] || echo '[]' > /config/automations.yaml; exec /init"]
     ports: ['127.0.0.1:18123:8123']
     volumes:
       - ./ha-config/configuration.yaml:/config/configuration.yaml:ro

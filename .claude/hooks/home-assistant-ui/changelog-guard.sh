@@ -28,7 +28,7 @@ if printf '%s\n' "$staged" | grep -qx 'CHANGELOG.md'; then
   fi
 fi
 
-printf '%s\n' "$staged" | grep -E '^(assets|behaviors|bundle|components|dashboards|theme|tokens)/' | grep -qvE '\.test\.ts$' || exit 0
+printf '%s\n' "$staged" | grep -E '^(assets|automations|behaviors|bundle|components|dashboards|theme|tokens)/' | grep -qvE '\.test\.ts$' || exit 0
 has_trailer No-changelog "$command" && exit 0
 
 # The lines of the `## [Unreleased]` section of a changelog text on stdin.

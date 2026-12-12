@@ -43,6 +43,8 @@ row and, first, its check.
 | R5 | The live snapshot in `fixtures/live/` is older than the live HA | Parity tests pass against an outdated oracle | Refresh it after a deliberate live change (`ha-pull-from-live` step 4); it stays git-ignored | parity tests in `dashboards/bedroom.test.ts`, `theme/build-theme.test.ts` |
 | R6 | Deploying a tree that did not pass e2e | What is live was never rendered anywhere | A deploy needs a passing e2e run on exactly that tree | `verification-guard.sh` |
 | R7 | The e2e check taps before Home Assistant's one-time reload of a freshly opened page (2026.2 and later) | The pending tap is wiped; the timeout hint never shows and the run fails for no product reason | A check that depends on page memory first waits for the page to settle | `scripts/e2e/settle.ts` in `run.ts` and `probe.ts` |
+| R8 | A repo automation (`nocturne_*`) edited in HA's automation editor, or a deploy script that touches any other automation | The next deploy overwrites the owner's edit, or deletes an automation the repo does not own | The repo owns only prefixed ids; port a live edit before deploying (ADR-0010) | `scripts/automation-sync.test.ts` (never another id), `npm run pull-from-live` |
+| R9 | An automation calls a service HA does not have (a typo, an integration the test HA lacks) | HA's config API accepts it (it checks only the schema); it fails silently when it fires | Every called service exists in the test HA, which carries stand-ins like its entities | e2e run (`[automations]`), `scripts/automation-sync.test.ts` (`unknownServices`) |
 
 ## Known gaps
 

@@ -23,6 +23,9 @@ Categories, in order: Setup required, Contract changes, Added, Changed, Fixed, R
   - Affects: a page that still runs the old bundle renders the new media tile, disco card and chandelier controls empty
   - Migration: hard refresh on every device (under Setup required)
 
+### Added
+- **Automations**: automations written in this repo (ids «nocturne_…») go live with each deploy; automations made in HA's editor are never changed or deleted. None exist yet.
+
 ### Changed
 - **Bedroom, chandelier**: when every bulb is unavailable the art, power button and controls dim and ignore taps; color shortcuts show their names («Тепле біле», «Усі кольори») on hover.
 - **Bedroom, unavailable devices**: the name and «Недоступно» stay readable in grey; only the art and the buttons dim.

@@ -32,6 +32,11 @@ if staged_files A | grep -qE '^components/[a-z0-9-]+\.ts$' && staged_files A | g
   require "a new component: its row in the components table" docs/design/design-system.md
 fi
 
+# A new automation module (not the builders, checks, types or the registry itself): its row in the automations table.
+if staged_files A | grep -E '^automations/[a-z0-9-]+\.ts$' | grep -vqE '\.test\.ts$|^automations/(define|check|types|index)\.ts$'; then
+  require "a new automation: its row in the automations table" docs/automations.md
+fi
+
 # A token key added or removed (a changed value keeps its key on both sides of the diff).
 token_keys() { git diff --cached -U0 -- tokens/index.ts | grep -E "^$1[[:space:]]+[A-Za-z]+:" | sed -E "s/^$1[[:space:]]+([A-Za-z]+):.*/\\1/" | sort -u; }
 if [ "$(token_keys '\+')" != "$(token_keys '-')" ]; then

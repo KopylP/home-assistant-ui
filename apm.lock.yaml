@@ -339,7 +339,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:2d1922affef95694dcce0998f462c20d1cbbc6ac50fcbb22e3d2157921d44358
+  content_hash: sha256:1044423afcf7acf967287cc3d3eabf7084543232644a14cc27bfdd6f4f3f28e6
 - kind: project-relative
   target: claude
   value: .claude/hooks/home-assistant-ui/commit-message-guard.sh
@@ -357,7 +357,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:202d43a84e2563cf33224bbc9b304344f5dcbdd9e91100a432f12a6f9b5d2dc5
+  content_hash: sha256:4bf48df7ee2777b1de9bb9553133d7407d31eb927564b115d8a3bba7c0694d67
 - kind: project-relative
   target: claude
   value: .claude/hooks/home-assistant-ui/generated-files-guard.sh
@@ -393,7 +393,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:beb0af5f4d991c91020c237e88d903d674cc434adbfdb1c609912a6dc9cfb072
+  content_hash: sha256:9549b39e64e82e1f7001afe4e3680367f75271f5c39169ab2db20f5b0336c51c
 - kind: project-relative
   target: claude
   value: .claude/hooks/home-assistant-ui/instructions-size-guard.sh
@@ -465,7 +465,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:16f67c46c1e231f6322f614f8620d72054ae74f556b0df4ccc45e2e66531fc23
+  content_hash: sha256:fffa3bec833f91cac87c31107d97eb90bf576e47536357cf09375ebd32a12356
 - kind: project-relative
   target: claude
   value: .claude/hooks/home-assistant-ui/orient-guard.sh
@@ -474,7 +474,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:dd2fa2da6802f7de6597a45c3b58bc1bea2b7e3c0a697fa76ed991066638b8ec
+  content_hash: sha256:9b04c5465ba89ba6999bded334b41fdad0d4452c18082a2a8a0b3e14300b8aa6
 - kind: project-relative
   target: claude
   value: .claude/hooks/home-assistant-ui/secrets-guard.sh
@@ -492,7 +492,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:4fccd704ab0e97b972b4a4a13a93dfdebc777387bba357d79628ee4e54b91992
+  content_hash: sha256:d60d19861ad9e2aee0ae9b4a222eebab0fa2f849243dd89b43c96b7807db79b8
 - kind: project-relative
   target: claude
   value: .claude/hooks/home-assistant-ui/verification-guard.sh
@@ -711,6 +711,33 @@ deployments:
   content_hash: sha256:4ae7ce3b6777c3240af786197836a6b4bbf3b0ee831c25f147c149ea8db54a21
 - kind: project-relative
   target: claude
+  value: .claude/skills/ha-add-automation
+  runtime: null
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: null
+- kind: project-relative
+  target: claude
+  value: .claude/skills/ha-add-automation/SKILL.md
+  runtime: null
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: sha256:5a403e0601168c22148099dbf6bed5394adb1acb0c2be58fdd20045bb32f4cdc
+- kind: project-relative
+  target: claude
+  value: .claude/skills/ha-add-automation/scripts/new.sh
+  runtime: null
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: sha256:0553a1702b25a8f095e59920d54a60646686eec7ab29b30f3f0ff3dd4f5ee02c
+- kind: project-relative
+  target: claude
   value: .claude/skills/ha-add-behavior
   runtime: null
   scope: project
@@ -906,7 +933,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:335d20d140e095b2a1cd2f673bb60dd258c96271e4e8e90c3b6384c03fcacb22
+  content_hash: sha256:6ea6b9a8aed58d904ba0ee44c904a5fb33e87e43d359fb020daedcb74e0212d9
 - kind: project-relative
   target: claude
   value: .claude/skills/ha-deploy/scripts/check-access.sh
@@ -942,7 +969,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:b591baf476a9844920a805e16fcf262e4b1d0b3cb2bfd97922983e06910aec78
+  content_hash: sha256:84755e3ca03fcdbb1cdae294747fb7580c714a2c7e18604dfa34b33f49ffe460
 - kind: project-relative
   target: claude
   value: .claude/skills/ha-design-review
@@ -978,7 +1005,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:cdaaed60783ac13ec828e26694296e8ce6f9ce49c00beb0e6a1c8aeeebcb2457
+  content_hash: sha256:ee825833d446f2816a3024e21c3b16b1f84e18e80d95d7124ee713a3f5abae16
 - kind: project-relative
   target: claude
   value: .claude/skills/ha-e2e/scripts/clean.sh
@@ -996,7 +1023,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:bc2efbb1d1ae53b1ef11d53909591b146b0cde74a2ada60143fbaada65b08b28
+  content_hash: sha256:183ffe96b32802521d629eab972376b0c38dee4f4bab01ebdf5d144dad8a51fb
 - kind: project-relative
   target: claude
   value: .claude/skills/ha-e2e/scripts/probe.sh
@@ -1032,7 +1059,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:6e55b0be97408d8a97444a9c20dd5718ce61a857dbbb03948b63c76a7863ba1c
+  content_hash: sha256:0beae0b86d6df16eef78a4807e50c7c012d2ce758b05d0fee576cab38178561f
 - kind: project-relative
   target: claude
   value: .claude/skills/ha-pull-from-live/scripts/drift.sh
@@ -1654,6 +1681,9 @@ local_deployed_files:
 - .claude/skills/check-before-pr
 - .claude/skills/check-before-pr/SKILL.md
 - .claude/skills/check-before-pr/scripts/check.sh
+- .claude/skills/ha-add-automation
+- .claude/skills/ha-add-automation/SKILL.md
+- .claude/skills/ha-add-automation/scripts/new.sh
 - .claude/skills/ha-add-behavior
 - .claude/skills/ha-add-behavior/SKILL.md
 - .claude/skills/ha-add-behavior/scripts/new.sh
@@ -1705,13 +1735,13 @@ local_deployed_files:
 local_deployed_file_hashes:
   .claude/hooks/home-assistant-ui/adr-guard.sh: sha256:af45e5f15d3f101bea4f1253b44bb2c1fcdf4f45f58655589123b5dbaeee8274
   .claude/hooks/home-assistant-ui/apm-sync-guard.sh: sha256:1f92d6c0dc943e17184edcd1c7ba7a5c9d654918f47684e2b34ccf0741725e4e
-  .claude/hooks/home-assistant-ui/changelog-guard.sh: sha256:2d1922affef95694dcce0998f462c20d1cbbc6ac50fcbb22e3d2157921d44358
+  .claude/hooks/home-assistant-ui/changelog-guard.sh: sha256:1044423afcf7acf967287cc3d3eabf7084543232644a14cc27bfdd6f4f3f28e6
   .claude/hooks/home-assistant-ui/commit-message-guard.sh: sha256:d92beff8d1a5250263b7bad6b2912bfe18e446f1329aa19d6921271985bac350
-  .claude/hooks/home-assistant-ui/docs-sync-guard.sh: sha256:202d43a84e2563cf33224bbc9b304344f5dcbdd9e91100a432f12a6f9b5d2dc5
+  .claude/hooks/home-assistant-ui/docs-sync-guard.sh: sha256:4bf48df7ee2777b1de9bb9553133d7407d31eb927564b115d8a3bba7c0694d67
   .claude/hooks/home-assistant-ui/generated-files-guard.sh: sha256:f8229bf33c688e1305be5a7df15dc90d86ce2f76241c0a4cf983425809800019
   .claude/hooks/home-assistant-ui/git-workflow-guard.sh: sha256:5a95e0ca354c8e4bf322bec4f659e184c4d6bd4a95913f00816eefebb3bef48a
   .claude/hooks/home-assistant-ui/github-guard.sh: sha256:024e6c038ffa866806c5b7155daa1a5db669183e2418bfbf627e10281ce07551
-  .claude/hooks/home-assistant-ui/ha-live-guard.sh: sha256:beb0af5f4d991c91020c237e88d903d674cc434adbfdb1c609912a6dc9cfb072
+  .claude/hooks/home-assistant-ui/ha-live-guard.sh: sha256:9549b39e64e82e1f7001afe4e3680367f75271f5c39169ab2db20f5b0336c51c
   .claude/hooks/home-assistant-ui/instructions-size-guard.sh: sha256:6ca88b7416518a2056ef6cce9fd8e34ea2daed21ffd41b7fbefa0b43e28821ec
   .claude/hooks/home-assistant-ui/language-guard.sh: sha256:29c59a7a4a7850a47faad057e0e3e5984b74f504c91145952392089c8bd64eb1
   .claude/hooks/home-assistant-ui/lib/blank-quotes.awk: sha256:0859b9805eb43c0e90976b03f6ab5c40bacce601f89de36f6220670a9f865bb9
@@ -1719,15 +1749,17 @@ local_deployed_file_hashes:
   .claude/hooks/home-assistant-ui/lib/ha-remote.py: sha256:5fd3105b55fe86767b65479bbc813b54b597425f3169e3709bc51a24e9eb7280
   .claude/hooks/home-assistant-ui/lib/hook.sh: sha256:b4e521bb334bb17da0860b05fb04740ed971850172a6fa259a92fd1d7a0e0e15
   .claude/hooks/home-assistant-ui/lib/option-value.awk: sha256:080bb68386e5c71cd391058f6dde77d9f1e3977806a8ccb441aa180af24204f9
-  .claude/hooks/home-assistant-ui/lib/verification.sh: sha256:16f67c46c1e231f6322f614f8620d72054ae74f556b0df4ccc45e2e66531fc23
-  .claude/hooks/home-assistant-ui/orient-guard.sh: sha256:dd2fa2da6802f7de6597a45c3b58bc1bea2b7e3c0a697fa76ed991066638b8ec
+  .claude/hooks/home-assistant-ui/lib/verification.sh: sha256:fffa3bec833f91cac87c31107d97eb90bf576e47536357cf09375ebd32a12356
+  .claude/hooks/home-assistant-ui/orient-guard.sh: sha256:9b04c5465ba89ba6999bded334b41fdad0d4452c18082a2a8a0b3e14300b8aa6
   .claude/hooks/home-assistant-ui/secrets-guard.sh: sha256:344fff4d05624d2ee2456702ebfa422379a7f820230d9d58bdcb6c42c4e16a8a
-  .claude/hooks/home-assistant-ui/test-guard.sh: sha256:4fccd704ab0e97b972b4a4a13a93dfdebc777387bba357d79628ee4e54b91992
+  .claude/hooks/home-assistant-ui/test-guard.sh: sha256:d60d19861ad9e2aee0ae9b4a222eebab0fa2f849243dd89b43c96b7807db79b8
   .claude/hooks/home-assistant-ui/verification-guard.sh: sha256:dbc17b267105426342133445c9c8ed950a63735484c37d8dd0381459827d5595
   .claude/hooks/home-assistant-ui/verification-recorder.sh: sha256:1c32ebb1ffa0c2d2284c778c8ff12c81a47cf4c3ec3e93b2e46884451a2ba7df
   .claude/hooks/home-assistant-ui/verification-stop.sh: sha256:4b474242f6abb50cea8566527b5cf4e464812009a6808275da37fafc32c5a90c
   .claude/skills/check-before-pr/SKILL.md: sha256:97b5f3fe425af89a87d47ae94e3728ce14ab2429afd123f6c37e4be0b07a4128
   .claude/skills/check-before-pr/scripts/check.sh: sha256:2a259fea2a7ccaf3c73f9ef9716df5e40e08138e992a5cf2fcac85f2df169a01
+  .claude/skills/ha-add-automation/SKILL.md: sha256:5a403e0601168c22148099dbf6bed5394adb1acb0c2be58fdd20045bb32f4cdc
+  .claude/skills/ha-add-automation/scripts/new.sh: sha256:0553a1702b25a8f095e59920d54a60646686eec7ab29b30f3f0ff3dd4f5ee02c
   .claude/skills/ha-add-behavior/SKILL.md: sha256:9dd034b08d632c02ef8e29e6cd13b4276831c3ebbeeb78ba25ed31a5de79253b
   .claude/skills/ha-add-behavior/scripts/new.sh: sha256:d14ef23d95d0abb10e1e70c4dd76f2547d20841a94aa41c1f2a7834ae4b6d607
   .claude/skills/ha-add-behavior/scripts/verify.sh: sha256:fb685585ca959ef065ca414dac5776be616af56b8cf21a63df378174265b87fe
@@ -1743,18 +1775,18 @@ local_deployed_file_hashes:
   .claude/skills/ha-change-theme-token/SKILL.md: sha256:0ba593ecc7e20a18c684698fe6fc347c94921f3a461791252c015d019ad3bf5e
   .claude/skills/ha-change-theme-token/scripts/check-raw-values.sh: sha256:c7c6c49e900c2a39382584311c6f57de260e92ec793de0d4c917a17b54de11c2
   .claude/skills/ha-change-theme-token/scripts/verify.sh: sha256:fb685585ca959ef065ca414dac5776be616af56b8cf21a63df378174265b87fe
-  .claude/skills/ha-deploy/SKILL.md: sha256:335d20d140e095b2a1cd2f673bb60dd258c96271e4e8e90c3b6384c03fcacb22
+  .claude/skills/ha-deploy/SKILL.md: sha256:6ea6b9a8aed58d904ba0ee44c904a5fb33e87e43d359fb020daedcb74e0212d9
   .claude/skills/ha-deploy/scripts/check-access.sh: sha256:126650d95e6338eaff23ea599c9544d67c8867a59092752c4e9e94dec8a82de6
   .claude/skills/ha-deploy/scripts/deploy.sh: sha256:f09e51ba38a299985476c17fa09bacc3f259d626621d8e710475969348445ec9
   .claude/skills/ha-deploy/scripts/preflight.sh: sha256:f46857d111192a44c5ce5ae7838dd9f4e7efb7b5f2e781c96046b81cebbbe32c
-  .claude/skills/ha-deploy/scripts/rollback.sh: sha256:b591baf476a9844920a805e16fcf262e4b1d0b3cb2bfd97922983e06910aec78
+  .claude/skills/ha-deploy/scripts/rollback.sh: sha256:84755e3ca03fcdbb1cdae294747fb7580c714a2c7e18604dfa34b33f49ffe460
   .claude/skills/ha-design-review/SKILL.md: sha256:50fd3a65d6f3d7309e7c8eeb828244394245acfed54eead2368008ee14e3b239
-  .claude/skills/ha-e2e/SKILL.md: sha256:cdaaed60783ac13ec828e26694296e8ce6f9ce49c00beb0e6a1c8aeeebcb2457
+  .claude/skills/ha-e2e/SKILL.md: sha256:ee825833d446f2816a3024e21c3b16b1f84e18e80d95d7124ee713a3f5abae16
   .claude/skills/ha-e2e/scripts/clean.sh: sha256:52b818dc153e4f83f88cd077bda194db7bf7077d7984c4ac331b6dbcc307bec4
-  .claude/skills/ha-e2e/scripts/native.sh: sha256:bc2efbb1d1ae53b1ef11d53909591b146b0cde74a2ada60143fbaada65b08b28
+  .claude/skills/ha-e2e/scripts/native.sh: sha256:183ffe96b32802521d629eab972376b0c38dee4f4bab01ebdf5d144dad8a51fb
   .claude/skills/ha-e2e/scripts/probe.sh: sha256:56fdbb29231dd3e4b0ca323c2116e9fad71660bf4d772284d69bbba762b5dcb2
   .claude/skills/ha-e2e/scripts/run.sh: sha256:cfb4cc9382a6f61d926cbf376f83d3745d4956954e7415cb53c3eb3d64224b7a
-  .claude/skills/ha-pull-from-live/SKILL.md: sha256:6e55b0be97408d8a97444a9c20dd5718ce61a857dbbb03948b63c76a7863ba1c
+  .claude/skills/ha-pull-from-live/SKILL.md: sha256:0beae0b86d6df16eef78a4807e50c7c012d2ce758b05d0fee576cab38178561f
   .claude/skills/ha-pull-from-live/scripts/drift.sh: sha256:3d823f2b70dc001331523b67f72e6161ec2c2540f9863b463460a9ff480ce8e9
   .claude/skills/ha-sync-review/SKILL.md: sha256:acd8a0f3bb9111df7f7ce21ea20c81c74f8068333ad0ec6cd8a3cbcfabc87968
   .claude/skills/sdlc/SKILL.md: sha256:ffa12033c51ad3df8b23ec6c4bbdb11f8328db7e2308953d6c5532b24a1889b2

@@ -12,18 +12,20 @@ instance.
 - **Cards as functions.** Each card is a typed function in `components/` that returns a `custom:button-card` config; dashboards only compose them.
 - **No logic in YAML.** Card behavior (optimistic toggles that confirm after the device answers, group state, fade animations) is pure, tested TypeScript, shipped as one browser bundle.
 - **Responsive layouts.** The bedroom view is one column on phones, two on tablets and three on wide screens.
+- **Automations as code.** Typed automations in `automations/`; the repo owns only `nocturne_*` ids and never touches automations made in HA ([docs](docs/automations.md)).
 - **Safe deploys.** A dry run, an approval gate, a backup before every write, and a drift check against the live dashboards.
 - **Real-HA end-to-end checks.** A throwaway Home Assistant in Docker renders the dashboards with simulated device states and takes screenshots.
 
 ## How it works
 
-One set of sources produces three build outputs in `dist/`:
+One set of sources produces four build outputs in `dist/`:
 
 | Output | Built from | Goes to HA as |
 |---|---|---|
 | `themes/nocturne-brass.yaml` | `tokens/`, `theme/build-theme.ts` | a theme file |
 | `dashboards/<url_path>.json` | `dashboards/`, `components/` | a Lovelace dashboard config |
 | `www/nocturne-ui.js` | `bundle/`, `behaviors/` | a Lovelace module resource (`window.NocturneUI`) |
+| `automations.json` | `automations/` | `nocturne_*` entries in `automations.yaml`, through HA's config API |
 
 Cards never contain logic. Their `[[[ ]]]` templates call `window.NocturneUI.*`, and a missing or stale bundle makes
 them render empty instead of throwing. `button-card` itself stays vendored in HA's `www/`.
@@ -62,7 +64,7 @@ npm run e2e         # needs Docker; screenshots land in preview/out/e2e/
 | `npm run e2e` | Builds, then runs the Docker end-to-end check (`npm run e2e:down` removes it) |
 | `npm run preview` | Quick Docker-free render with a fake `hass` (misses nested native cards) |
 | `npm run deploy -- --dry-run` | Prints the deploy plan and touches nothing |
-| `npm run pull-from-live` | Read-only drift check of the live dashboards against the build |
+| `npm run pull-from-live` | Read-only drift check of the live dashboards and the repo's automations against the build |
 | `npm run ha-check` | Read-only check that the HA connection and token work |
 | `bash .claude/skills/sdlc/scripts/gate.sh` | The verification gate: tests, typecheck, build, raw colors, then e2e (`--no-e2e` to skip it) |
 | `bash .claude/skills/check-before-pr/scripts/check.sh` | The pre-push check: the gate without e2e, the changelog rules, hook tests, forbidden files |
@@ -77,7 +79,8 @@ components/   card functions returning button-card configs
 dashboards/   views composed from components
 behaviors/    pure TypeScript logic with tests (confirmed toggle, fades, group members)
 bundle/       the browser runtime that exposes window.NocturneUI
-assets/       SVG artwork with {{placeholder}} colors
+assets/       SVG artwork with {{placeholder}} colors, the mdi icon registry
+automations/  typed automations the repo owns (nocturne_* ids)
 scripts/      build, deploy, drift check, preview and the e2e runner
 docker/       throwaway test Home Assistant and the Playwright runner image
 fixtures/     optional, git-ignored local snapshot of your live config for parity tests
@@ -110,13 +113,15 @@ with `git config core.hooksPath .githooks` so it runs on every commit. The gener
   `input_boolean`s, deploys `dist/` into it through the same websocket code as the real deploy, and opens the dashboard at
   phone, tablet and desktop widths in several scenarios: everything off, everything on, a switch that never confirms, and
   unavailable devices. Missing texts and browser errors fail the run. Scenarios live in `scripts/e2e/scenarios.ts`.
+  The run also checks every mdi icon exists in that HA, and that HA accepts, loads and runs automations (`scripts/e2e/automations.ts`).
+  Without Docker, `.claude/skills/ha-e2e/scripts/run.sh` installs Home Assistant from PyPI and runs it natively.
 
 ## Deployment
 
 Deploys write to a live Home Assistant, so they are gated:
 
 1. `npm run verify` and `npm run e2e` pass, and `npm run pull-from-live` shows no unexpected drift.
-2. `npm run deploy -- --dry-run` shows the plan: backup, bundle, theme, resource version, dashboards, theme reload.
+2. `npm run deploy -- --dry-run` shows the plan: backup, bundle, theme, resource version, dashboards, automations, theme reload.
 3. A real run needs `HA_MANUAL_APPROVED=1` and `HA_TOKEN`:
 
    ```bash

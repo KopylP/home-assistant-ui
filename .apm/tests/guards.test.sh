@@ -45,7 +45,7 @@ cp "$project/scripts/changelog.ts" scripts/
 ln -s "$project/node_modules" node_modules
 printf 'node_modules\n.env\nfixtures/\ndist/\npreview/\n' > .gitignore
 printf '# Changelog\n\nHeader.\n' > CHANGELOG.md
-printf '# Design system\n' > docs/design/design-system.md; printf '# Sync pitfalls\n' > docs/design/sync-pitfalls.md
+printf '# Design system\n' > docs/design/design-system.md; printf '# Sync pitfalls\n' > docs/design/sync-pitfalls.md; printf '# Automations\n' > docs/automations.md
 printf '# ADRs\n' > docs/adr/README.md
 printf "export const tokens = {\n  color: {\n    accent: '#f9d97f',\n  },\n}\n" > tokens/index.ts
 printf "export const DASHBOARDS = {\n  lovelace: { urlPath: null, storage: 'lovelace.lovelace' },\n}\n" > scripts/dashboards.ts
@@ -158,6 +158,9 @@ bash_input 'git commit -m "fix: a b" -m "No-test: a comment only"' | expect allo
 printf 'test 2\n' > components/tile.test.ts; stage components/tile.test.ts
 bash_input 'git commit -m "fix: a b"' | expect allow test-guard.sh "code with its test"
 reset_index
+mkdir -p automations; printf 'export const a = 1\n' > automations/night.ts; stage automations/night.ts
+bash_input 'git commit -m "feat: a b"' | expect deny test-guard.sh "automation without a test"
+reset_index
 mkdir -p scripts/e2e; printf 'x\n' > scripts/e2e/run.ts; stage scripts/e2e/run.ts
 bash_input 'git commit -m "chore: a b"' | expect allow test-guard.sh "e2e runner"
 reset_index
@@ -188,11 +191,24 @@ reset_index
 mkdir -p .apm/hooks; printf '#!/bin/sh\n' > .apm/hooks/new-guard.sh; stage .apm/hooks/new-guard.sh
 bash_input 'git commit -m "chore: a b"' | expect deny docs-sync-guard.sh "new hook without registration and cases"
 reset_index
+mkdir -p automations; printf 'export const a = 1\n' > automations/night.ts; stage automations/night.ts
+bash_input 'git commit -m "feat: a b"' | expect deny docs-sync-guard.sh "new automation without its row"
+printf '# Automations\n| night |\n' > docs/automations.md; stage docs/automations.md
+bash_input 'git commit -m "feat: a b"' | expect allow docs-sync-guard.sh "new automation with its row"
+reset_index
+printf 'export const PREFIX = 1\n' > automations/define.ts; stage automations/define.ts
+bash_input 'git commit -m "feat: a b"' | expect allow docs-sync-guard.sh "the automation builders"
+reset_index
 
 echo "== changelog-guard"
 printf 'export const a = 3\n' > components/tile.ts; stage components/tile.ts
 bash_input 'git commit -m "fix: a b"' | expect deny changelog-guard.sh "UI change without an entry"
 bash_input 'git commit -m "fix: a b" -m "No-changelog: internal rename"' | expect allow changelog-guard.sh "No-changelog trailer"
+reset_index
+mkdir -p automations; printf 'export const a = 1\n' > automations/night.ts; stage automations/night.ts
+bash_input 'git commit -m "feat: a b"' | expect deny changelog-guard.sh "automation without an entry"
+reset_index
+printf 'export const a = 3\n' > components/tile.ts; stage components/tile.ts
 printf '# Changelog\n\nHeader.\n\n## [Unreleased]\n\n### Fixed\n- **Bedroom, torchere**: the label was empty.\n' > CHANGELOG.md; stage CHANGELOG.md
 bash_input 'git commit -m "fix: a b"' | expect allow changelog-guard.sh "UI change with an entry"
 printf '# Changelog\n\nHeader.\n\n## [Unreleased]\n\n### Fixed\n- the label was empty\n' > CHANGELOG.md; stage CHANGELOG.md
@@ -223,6 +239,7 @@ transcript="$work/transcript.jsonl"; printf '{}\n' > "$transcript"
 edit_input "$PWD/components/tile.ts" "a" "$transcript" | expect deny orient-guard.sh "component before the design system"
 edit_input "$PWD/behaviors/x.ts" "a" "$transcript" | expect deny orient-guard.sh "behavior before the sync pitfalls"
 edit_input "$PWD/components/tile.test.ts" "a" "$transcript" | expect allow orient-guard.sh "a test"
+edit_input "$PWD/automations/night.ts" "a" "$transcript" | expect deny orient-guard.sh "automation before docs/automations.md"
 edit_input "$PWD/README.md" "a" "$transcript" | expect allow orient-guard.sh "a file with no guide"
 printf '{"tool_input":{"file_path":"%s"}}\n' "$PWD/docs/design/design-system.md" >> "$transcript"
 edit_input "$PWD/components/tile.ts" "a" "$transcript" | expect allow orient-guard.sh "component after reading the design system"

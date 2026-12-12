@@ -8,6 +8,9 @@ frontend:
 lovelace:
   mode: storage
 
+# Like a real HA: the config API writes UI-editable automations here (ADR-0010). The runner creates the file empty.
+automation: !include automations.yaml
+
 homeassistant:
   name: Nocturne test
   unit_system: metric
@@ -25,6 +28,9 @@ input_boolean:
   bulb3_on: { name: Bulb 3 on }
   bulbs_up: { name: Bulbs available, initial: true }
   workroom_on: { name: Workroom on }
+  # The e2e run proves the automation pipeline with a probe that copies one into the other (scripts/e2e/automations.ts).
+  e2e_automation_trigger: { name: E2E automation trigger }
+  e2e_automation_result: { name: E2E automation result }
 
 input_select:
   disco_effect:

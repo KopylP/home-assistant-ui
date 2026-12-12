@@ -4,6 +4,9 @@ import { launchChromium } from './browser'
 import { openHa } from '../ha-ws'
 import { DASHBOARDS } from '../dashboards'
 import { mdi, mdiNames, missingIcons } from '../../assets/mdi'
+import type { Automation } from '../../automations/types'
+import { haRest } from '../ha-rest'
+import { checkAutomations } from './automations'
 import { login, waitForHa } from './ha-auth'
 import { waitUntilSettled } from './settle'
 import { EXPECT_TEXT, OVERVIEW_TEXT, SCENARIOS, WIDTHS } from './scenarios'
@@ -181,6 +184,14 @@ const iconList = (await (await fetch(`${base}/static/mdi/iconList.json`)).json()
 const builtNames = mdiNames(Object.keys(DASHBOARDS).map((key) => JSON.parse(readFileSync(`dist/dashboards/${key}.json`, 'utf8'))))
 
 for (const name of missingIcons(builtNames, iconList)) problems.push(`[icons] ${name} is not an icon this Home Assistant knows`)
+
+// Automations are not on screen: they are checked through HA's own API (ADR-0010).
+await openHa({ url: `${base.replace('http', 'ws')}/api/websocket` }, tokens.access_token, async (call) => {
+  const rest = haRest({ url: `${base.replace('http', 'ws')}/api/websocket` }, tokens.access_token)
+  const built = JSON.parse(readFileSync('dist/automations.json', 'utf8')) as Automation[]
+
+  problems.push(...(await checkAutomations(rest, call, built)))
+})
 
 // The Overview tabs are checked on the saved config: a fresh Home Assistant keeps redirecting /lovelace to
 // its own Home dashboard, so the browser cannot be relied on to show it. One best-effort screenshot per width.

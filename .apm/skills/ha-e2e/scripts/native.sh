@@ -26,6 +26,7 @@ config="$(cat docker/ha-config/configuration.yaml; printf '\nhttp:\n  server_hos
 # A changed test config needs a restart; the dist files are read per request and the runner reloads the theme.
 if [[ "$config" != "$(cat "$dir/config/configuration.yaml" 2>/dev/null)" ]]; then stop; printf '%s\n' "$config" > "$dir/config/configuration.yaml"; fi
 cp dist/themes/*.yaml "$dir/config/themes/"
+[[ -f "$dir/config/automations.yaml" ]] || echo '[]' > "$dir/config/automations.yaml"
 cp dist/www/nocturne-ui.js preview/vendor/button-card.js "$dir/config/www/"
 
 if ! curl -sf "$url/manifest.json" > /dev/null; then

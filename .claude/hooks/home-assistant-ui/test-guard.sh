@@ -11,7 +11,7 @@ dir="$(commit_dir "$command")"
 cd "$dir" && cd "$(git rev-parse --show-toplevel 2>/dev/null)" || exit 0
 
 staged="$(staged_files ACMRD)"
-code="$(printf '%s\n' "$staged" | grep -E '^(assets|behaviors|bundle|components|dashboards|theme|tokens|scripts)/.*\.ts$|^assets/icons/.*\.svg$' |
+code="$(printf '%s\n' "$staged" | grep -E '^(assets|automations|behaviors|bundle|components|dashboards|theme|tokens|scripts)/.*\.ts$|^assets/icons/.*\.svg$' |
   grep -vE '\.test\.ts$|\.d\.ts$|^scripts/e2e/' || true)"
 [ -n "$code" ] || exit 0
 printf '%s\n' "$staged" | grep -qE '\.test\.ts$' && exit 0

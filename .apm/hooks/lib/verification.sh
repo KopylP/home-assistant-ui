@@ -3,8 +3,8 @@
 # code a check ran on. Source after lib/hook.sh, from inside the repository.
 
 # What the build, the tests and the e2e run read: a change here needs a new run. Docs, skills and hooks are not in it.
-CODE_PATHS="assets behaviors bundle components dashboards docker scripts theme tokens package.json package-lock.json tsconfig.json vitest.config.ts"
-CODE_PATTERN='^(assets|behaviors|bundle|components|dashboards|docker|scripts|theme|tokens)/|^(package\.json|package-lock\.json|tsconfig\.json|vitest\.config\.ts)$'
+CODE_PATHS="assets automations behaviors bundle components dashboards docker scripts theme tokens package.json package-lock.json tsconfig.json vitest.config.ts"
+CODE_PATTERN='^(assets|automations|behaviors|bundle|components|dashboards|docker|scripts|theme|tokens)/|^(package\.json|package-lock\.json|tsconfig\.json|vitest\.config\.ts)$'
 
 verification_dir() {
   dir="$(git rev-parse --git-common-dir 2>/dev/null)/claude-sdlc"

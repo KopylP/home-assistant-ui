@@ -3,6 +3,7 @@
 #   every file below a folder with rules -> the nearest AGENTS.md (or the CLAUDE.md that imports it), below the root
 #   components/, dashboards/, tokens/, theme/, assets/icons/  -> docs/design/design-system.md (the design quality bar)
 #   behaviors/, bundle/, scripts/deploy*, dashboards.ts, ha-ws.ts -> docs/design/sync-pitfalls.md (what must stay in step)
+#   automations/, scripts/automation-sync.ts                    -> docs/automations.md (what the repo owns in HA)
 # Tests are exempt. Once per session is enough: the transcript keeps the whole session. Only a real read counts (a tool call
 # with the absolute path, or Claude Code loading the file), never a mention such as this guard's own message.
 # APM deploys this script under .claude/hooks/, so the root comes from Claude Code or git, never from the script's path.
@@ -31,6 +32,7 @@ case "$relative" in
   *.test.ts) ;;
   components/*|dashboards/*.ts|tokens/*|theme/*|assets/icons/*) guide=docs/design/design-system.md; why="the design quality bar for every card" ;;
   behaviors/*|bundle/*|scripts/deploy*|scripts/dashboards.ts|scripts/ha-ws.ts) guide=docs/design/sync-pitfalls.md; why="what must stay in step and the check for each" ;;
+  automations/*|scripts/automation-sync.ts) guide=docs/automations.md; why="which automations the repo owns and how they reach HA" ;;
 esac
 if [ -n "$guide" ] && [ -f "$root/$guide" ] && ! was_read "$root/$guide"; then
   deny "Blocked: $guide has not been read in this session, and it holds $why, which applies to $relative (sdlc, Orient)." \

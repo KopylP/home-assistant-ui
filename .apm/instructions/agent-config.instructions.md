@@ -31,13 +31,13 @@ APM 0.40 (ADR-0007) builds what Claude Code reads from the sources here: `skills
 | `language-guard.sh` | `git commit` | root `AGENTS.md` Language: no Cyrillic outside quotes and string literals (`lib/english-only.awk`) |
 | `instructions-size-guard.sh` | `git commit` | this file: a staged instruction is at most 70 lines |
 | `test-guard.sh` | `git commit` | `sdlc` Test first: code comes with a test, or a `No-test:` trailer |
-| `docs-sync-guard.sh` | `git commit` | `sdlc` Docs: a new component, token, behavior, dashboard, skill, hook or ADR comes with the doc that lists it, or `No-docs:` |
+| `docs-sync-guard.sh` | `git commit` | `sdlc` Docs: a new component, token, behavior, dashboard, automation, skill, hook or ADR comes with the doc that lists it, or `No-docs:` |
 | `changelog-guard.sh` | `git commit` | `write-changelog`: `CHANGELOG.md` validates; code changes add an entry or carry `No-changelog:` |
 | `verification-guard.sh` | commit, push, deploy | `sdlc` Verify: a commit passed the unit gate, a push passed `check.sh`, a deploy passed e2e, each on exactly that tree |
 | `verification-recorder.sh` | PostToolUse Bash | records the tree a passing gate, `check.sh` or e2e ran on (`.git/claude-sdlc/`) |
 | `verification-stop.sh` | Stop | Claude does not finish while changed code has not passed the tests (asks once) |
 | `generated-files-guard.sh` | Edit, Write | ADR-0007: a generated file is not edited; the message names its source |
-| `orient-guard.sh` | Edit, Write | `sdlc` Orient: the nearest folder `AGENTS.md`, and `design-system.md` or `sync-pitfalls.md` for the code they govern, were read this session |
+| `orient-guard.sh` | Edit, Write | `sdlc` Orient: the nearest folder `AGENTS.md`, and `design-system.md`, `sync-pitfalls.md` or `automations.md` for the code they govern, were read this session |
 | `adr-guard.sh` | Edit, Write | `write-adr`: the Decision of an accepted or superseded ADR is never rewritten |
 
 ## Hook rules

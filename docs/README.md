@@ -5,6 +5,7 @@
 | [`../README.md`](../README.md) | What this is, commands, deploy, configuration |
 | [`design/design-system.md`](design/design-system.md) | The quality bar for cards: tokens, contrast, type, touch targets, states, rendering traps, components |
 | [`design/sync-pitfalls.md`](design/sync-pitfalls.md) | What must stay in step (device and UI, dashboards and bundle, repo and HA) and the check for each |
+| [`automations.md`](automations.md) | The automations the repo owns, how they are written, checked and deployed |
 | [`adr/`](adr/README.md) | Why it is built this way |
 | [`lessons.md`](lessons.md) | What past changes taught, and the Improve phase |
 | [`../CHANGELOG.md`](../CHANGELOG.md) | What changed on the dashboards and what to do about it, per deploy |
