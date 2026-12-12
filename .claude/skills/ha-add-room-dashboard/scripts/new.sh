@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Usage: new.sh <kebab-room> <url_path>. Scaffolds dashboards/<room>.ts and its test, prints the registration to add.
-source "$(dirname "$0")/../../_shared/lib.sh"
+source "$(dirname "$0")/../../sdlc/scripts/lib.sh"
 room="${1:-}"; require_kebab "$room"
 url_path="${2:-}"; [[ -n "$url_path" ]] || { echo "usage: new.sh <kebab-room> <url_path>" >&2; exit 2; }
 

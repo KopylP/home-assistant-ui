@@ -1,50 +1,71 @@
 {
   "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"${CLAUDE_PROJECT_DIR}/.claude/hooks/home-assistant-ui/verification-recorder.sh\"",
+            "timeout": 60
+          }
+        ]
+      }
+    ],
     "PreToolUse": [
       {
         "matcher": "Bash",
         "hooks": [
           {
             "type": "command",
-            "command": "\"${CLAUDE_PROJECT_DIR}/.claude/hooks/git-workflow-guard.sh\""
+            "command": "\"${CLAUDE_PROJECT_DIR}/.claude/hooks/home-assistant-ui/git-workflow-guard.sh\""
           },
           {
             "type": "command",
-            "command": "\"${CLAUDE_PROJECT_DIR}/.claude/hooks/commit-message-guard.sh\""
+            "command": "\"${CLAUDE_PROJECT_DIR}/.claude/hooks/home-assistant-ui/commit-message-guard.sh\""
           },
           {
             "type": "command",
-            "command": "\"${CLAUDE_PROJECT_DIR}/.claude/hooks/secrets-guard.sh\""
+            "command": "\"${CLAUDE_PROJECT_DIR}/.claude/hooks/home-assistant-ui/github-guard.sh\""
           },
           {
             "type": "command",
-            "command": "\"${CLAUDE_PROJECT_DIR}/.claude/hooks/language-guard.sh\""
+            "command": "\"${CLAUDE_PROJECT_DIR}/.claude/hooks/home-assistant-ui/ha-live-guard.sh\""
           },
           {
             "type": "command",
-            "command": "\"${CLAUDE_PROJECT_DIR}/.claude/hooks/test-guard.sh\""
+            "command": "\"${CLAUDE_PROJECT_DIR}/.claude/hooks/home-assistant-ui/secrets-guard.sh\""
           },
           {
             "type": "command",
-            "command": "\"${CLAUDE_PROJECT_DIR}/.claude/hooks/docs-sync-guard.sh\""
-          },
-          {
-            "type": "command",
-            "command": "\"${CLAUDE_PROJECT_DIR}/.claude/hooks/changelog-guard.sh\"",
+            "command": "\"${CLAUDE_PROJECT_DIR}/.claude/hooks/home-assistant-ui/apm-sync-guard.sh\"",
             "timeout": 60
           },
           {
             "type": "command",
-            "command": "\"${CLAUDE_PROJECT_DIR}/.claude/hooks/verification-guard.sh\"",
+            "command": "\"${CLAUDE_PROJECT_DIR}/.claude/hooks/home-assistant-ui/language-guard.sh\""
+          },
+          {
+            "type": "command",
+            "command": "\"${CLAUDE_PROJECT_DIR}/.claude/hooks/home-assistant-ui/instructions-size-guard.sh\""
+          },
+          {
+            "type": "command",
+            "command": "\"${CLAUDE_PROJECT_DIR}/.claude/hooks/home-assistant-ui/test-guard.sh\""
+          },
+          {
+            "type": "command",
+            "command": "\"${CLAUDE_PROJECT_DIR}/.claude/hooks/home-assistant-ui/docs-sync-guard.sh\""
+          },
+          {
+            "type": "command",
+            "command": "\"${CLAUDE_PROJECT_DIR}/.claude/hooks/home-assistant-ui/changelog-guard.sh\"",
             "timeout": 60
           },
           {
             "type": "command",
-            "command": "\"${CLAUDE_PROJECT_DIR}/.claude/hooks/ha-live-guard.sh\""
-          },
-          {
-            "type": "command",
-            "command": "\"${CLAUDE_PROJECT_DIR}/.claude/hooks/github-guard.sh\""
+            "command": "\"${CLAUDE_PROJECT_DIR}/.claude/hooks/home-assistant-ui/verification-guard.sh\"",
+            "timeout": 60
           }
         ]
       },
@@ -53,33 +74,26 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"${CLAUDE_PROJECT_DIR}/.claude/hooks/orient-guard.sh\""
+            "command": "\"${CLAUDE_PROJECT_DIR}/.claude/hooks/home-assistant-ui/generated-files-guard.sh\""
           },
           {
             "type": "command",
-            "command": "\"${CLAUDE_PROJECT_DIR}/.claude/hooks/adr-guard.sh\""
-          }
-        ]
-      }
-    ],
-    "PostToolUse": [
-      {
-        "matcher": "Bash",
-        "hooks": [
+            "command": "\"${CLAUDE_PROJECT_DIR}/.claude/hooks/home-assistant-ui/orient-guard.sh\""
+          },
           {
             "type": "command",
-            "command": "\"${CLAUDE_PROJECT_DIR}/.claude/hooks/verification-recorder.sh\"",
-            "timeout": 60
+            "command": "\"${CLAUDE_PROJECT_DIR}/.claude/hooks/home-assistant-ui/adr-guard.sh\""
           }
         ]
       }
     ],
     "Stop": [
       {
+        "matcher": "*",
         "hooks": [
           {
             "type": "command",
-            "command": "\"${CLAUDE_PROJECT_DIR}/.claude/hooks/verification-stop.sh\"",
+            "command": "\"${CLAUDE_PROJECT_DIR}/.claude/hooks/home-assistant-ui/verification-stop.sh\"",
             "timeout": 60
           }
         ]

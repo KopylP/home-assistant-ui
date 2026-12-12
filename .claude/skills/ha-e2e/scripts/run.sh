@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Runs the e2e environment: build, Docker HA, runner. Prints a summary; the log goes to a temp file.
-source "$(dirname "$0")/../../_shared/lib.sh"
+source "$(dirname "$0")/../../sdlc/scripts/lib.sh"
 
 docker info > /dev/null 2>&1 || { echo "Docker is not running" >&2; exit 2; }
 log="$(mktemp)"

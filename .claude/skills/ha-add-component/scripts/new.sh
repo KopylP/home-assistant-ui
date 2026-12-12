@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Usage: new.sh <kebab-name>. Scaffolds components/<name>.test.ts (red) and a throwing components/<name>.ts.
-source "$(dirname "$0")/../../_shared/lib.sh"
+source "$(dirname "$0")/../../sdlc/scripts/lib.sh"
 name="${1:-}"; require_kebab "$name"
 
 write_template "components/$name.test.ts" "$name" <<'T'

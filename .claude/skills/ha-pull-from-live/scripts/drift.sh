@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Usage: drift.sh [outdir]. Read-only. Builds, compares live vs build, and on drift saves both normalized
 # configs into outdir (default: a temp dir) and prints a short diff.
-source "$(dirname "$0")/../../_shared/lib.sh"
+source "$(dirname "$0")/../../sdlc/scripts/lib.sh"
 out="${1:-$(mktemp -d)}"; mkdir -p "$out"
 
 run_logged "build" npm run build

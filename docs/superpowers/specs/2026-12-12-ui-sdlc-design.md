@@ -42,3 +42,11 @@ single-owner Home Assistant UI that is deployed by hand.
 
 - No visual change to any dashboard. Known design debt (controls under 44 px) is recorded, not fixed.
 - No CI workflow: everything runs locally and in Claude Code sessions.
+
+## Deviations
+
+- **2026-12-12, APM and the superpowers skills are taken after all** (the owner asked for them). The two "No" rows above are reversed:
+  the agent configuration is an APM package with sources in `.apm/` and an `AGENTS.md` of rules per folder (ADR-0007, rewritten while
+  still Proposed), and eleven superpowers skills are pinned APM dependencies (ADR-0009). With APM come `generated-files-guard.sh`,
+  `apm-sync-guard.sh` and `instructions-size-guard.sh` (the instruction size limit, also in the "No" row, now applies), `.githooks/`,
+  and `orient-guard.sh` also requires the folder `AGENTS.md`.

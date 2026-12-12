@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Read-only preflight for a deploy: full gate, the deploy plan, and the drift check.
-source "$(dirname "$0")/../../_shared/lib.sh"
+source "$(dirname "$0")/../../sdlc/scripts/lib.sh"
 
 run_logged "tests, typecheck, build" npm run verify
 echo "--- deploy plan"

@@ -27,5 +27,6 @@ Skip it for a new card, a token value, a refactor or anything easy to undo. The 
 | [0004](0004-show-a-tap-at-once-and-let-the-device-confirm-it.md) | Show a tap at once and let the device confirm it | Accepted |
 | [0005](0005-deploy-over-the-websocket-with-a-backup-and-the-repo-as-source-of-truth.md) | Deploy over the websocket with a backup, the repo as the source of truth | Accepted |
 | [0006](0006-check-rendering-in-a-throwaway-home-assistant.md) | Check rendering in a throwaway Home Assistant | Accepted |
-| [0007](0007-enforce-the-process-with-claude-code-hooks-without-apm.md) | Enforce the process with Claude Code hooks, without APM | Proposed |
+| [0007](0007-manage-the-agent-configuration-with-apm-and-enforce-it-with-hooks.md) | Manage the agent configuration with APM and enforce the process with hooks | Accepted |
 | [0008](0008-keep-a-changelog-stamped-with-the-deploy-version.md) | Keep a changelog stamped with the deploy version | Proposed |
+| [0009](0009-take-the-superpowers-skills-as-apm-dependencies.md) | Take the superpowers skills as APM dependencies | Accepted |

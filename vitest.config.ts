@@ -12,5 +12,5 @@ const svgAsText = {
 
 export default defineConfig({
   plugins: [svgAsText],
-  test: { include: ['**/*.test.ts'], exclude: ['node_modules', 'dist'] },
+  test: { include: ['**/*.test.ts'], exclude: ['node_modules', 'dist', 'apm_modules', '.claude', '.apm'] },
 })

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Usage: gate.sh [--no-e2e]. The verification gate: tests, typecheck, build, raw colors, then the e2e check in Docker.
 # Prints a summary; long output goes to temp logs. Exit 0 only when everything is green.
-source "$(dirname "$0")/../../_shared/lib.sh"
+source "$(dirname "$0")/../../sdlc/scripts/lib.sh"
 
 run_logged "npm test" npm test
 run_logged "typecheck" npm run typecheck

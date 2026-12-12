@@ -8,3 +8,10 @@ docker/ha-config/.storage
 preview/
 # Local snapshot of a real Home Assistant config (test oracle); contains personal device data
 fixtures/
+# Claude Code: personal and local files only (the agent configuration APM generates into .claude/ and AGENTS.md/CLAUDE.md is shared)
+.claude/settings.local.json
+CLAUDE.local.md
+.claude/skills/*-workspace/
+# APM: downloaded dependencies and local state
+apm_modules/
+.apm-local/

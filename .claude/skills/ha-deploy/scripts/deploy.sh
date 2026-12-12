@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Usage: deploy.sh --go. Real deploy: needs HA_MANUAL_APPROVED=1 and HA_TOKEN. Runs the preflight first.
 # Never run without the user's explicit go after they switched Claude Code to manual approval.
-source "$(dirname "$0")/../../_shared/lib.sh"
+source "$(dirname "$0")/../../sdlc/scripts/lib.sh"
 
 [[ "${1:-}" == "--go" ]] || { echo "usage: deploy.sh --go (see preflight.sh for the read-only part)" >&2; exit 2; }
 require_approval
