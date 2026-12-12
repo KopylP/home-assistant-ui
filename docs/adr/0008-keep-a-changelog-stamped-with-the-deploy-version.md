@@ -1,6 +1,6 @@
 # Keep a changelog stamped with the deploy version
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-12
 - Deciders: owner
 
@@ -27,3 +27,5 @@ Entries describe what the owner sees on the dashboards and what to do, never how
 so with a `No-changelog:` trailer. A deploy from a branch stamps the branch's changelog; merge it so `main` holds the record.
 
 ## Updates
+
+2026-12-12: accepted by the owner.
