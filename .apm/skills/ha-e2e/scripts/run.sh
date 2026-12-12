@@ -1,12 +1,18 @@
 #!/usr/bin/env bash
-# Runs the e2e environment: build, Docker HA, runner. Prints a summary; the log goes to a temp file.
+# Runs the e2e environment: build, a test Home Assistant, the runner. In Docker when it is running (`npm run e2e`);
+# otherwise, or with E2E_NATIVE=1 (the HA image cannot be pulled), natively with native.sh. Prints a summary; the log
+# goes to a temp file. The last line, `exit <code>, log: ...`, is what verification-recorder.sh reads.
 source "$(dirname "$0")/../../sdlc/scripts/lib.sh"
 
-docker info > /dev/null 2>&1 || { echo "Docker is not running" >&2; exit 2; }
 log="$(mktemp)"
-if npm run e2e > "$log" 2>&1; then code=0; else code=$?; fi
+if [[ "${E2E_NATIVE:-0}" != 1 ]] && docker info > /dev/null 2>&1; then
+  mode=docker; npm run e2e > "$log" 2>&1 && code=0 || code=$?
+else
+  mode=native; bash "$(dirname "$0")/native.sh" > "$log" 2>&1 && code=0 || code=$?
+fi
 
-grep -E "^runner-1 .*(\.png|browser problems|Error)" "$log" | sed 's/^runner-1 *| *//' | tail -15 || true
-if [[ -s preview/out/e2e/problems.txt ]]; then echo "--- problems"; cat preview/out/e2e/problems.txt; fi
+sed 's/^runner-1 *| *//' "$log" | grep -E "(\.png|browser problems|Error|started Home Assistant)" | tail -16 || true
+if [[ -s preview/out/e2e/problems.txt ]]; then echo "--- problems"; cat preview/out/e2e/problems.txt; echo; fi
+echo "mode: $mode"
 echo "exit $code, log: $log, screenshots: preview/out/e2e/"
 exit "$code"

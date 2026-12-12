@@ -9,10 +9,11 @@ description: Use before a deploy, after changing a card, the bundle or the layou
 
 ## Steps
 
-1. Docker must be running. `scripts/run.sh` builds, starts HA, runs the runner and prints the summary; screenshots land in `preview/out/e2e/<scenario>-<phone|tablet|desktop>.png` (git-ignored). Read the PNGs to judge the layout.
+1. `scripts/run.sh` builds, starts a test HA, runs the runner and prints the summary; screenshots land in `preview/out/e2e/<scenario>-<phone|tablet|desktop>.png` (git-ignored). Read the PNGs to judge the layout. It uses Docker when Docker is running; otherwise, or with `E2E_NATIVE=1` (a cloud session that cannot pull the HA image), `scripts/native.sh` runs Home Assistant from PyPI on `127.0.0.1:18123` with the same config and files, and the project's Playwright with the system Chromium (`PW_CHROMIUM`, found at `/opt/pw-browsers/chromium` in cloud sessions). The summary says which (`mode:`); the native HA may be another version than Docker's `stable`, so say so in the report. `native.sh --stop` stops it.
 2. Scenarios live in `scripts/e2e/scenarios.ts` (`all-off`, `all-on`, `stuck` for a switch that never confirms, `unavailable`). Add a scenario there and its expected texts in `EXPECT_TEXT`.
-3. Failures are listed in `preview/out/e2e/problems.txt` and make the run exit 1: missing texts (a broken or missing bundle shows up as missing labels), browser console errors, the unconfirmed-tap check (pending target at once, "Немає відповіді" after 6 s).
-4. `scripts/clean.sh` removes the containers and the test HA storage (`docker compose down -v`).
+3. Home Assistant 2026.2 and later reload a dashboard page once, a few seconds after it opens, which wipes a pending tap: checks that depend on page memory wait for `waitUntilSettled` (`scripts/e2e/settle.ts`) first.
+4. Failures are listed in `preview/out/e2e/problems.txt` and make the run exit 1: missing texts (a broken or missing bundle shows up as missing labels), browser console errors, the unconfirmed-tap check (pending target at once, "Немає відповіді" after 6 s).
+5. `scripts/clean.sh` removes the containers and the test HA storage (`docker compose down -v`).
 
 The test user and password in `scripts/e2e/ha-auth.ts` exist only inside the throwaway container. Never put real tokens, `.env` contents or data from the live HA into `docker/`, the scenarios or the screenshots. HA is published on `127.0.0.1:18123` only.
 
@@ -24,7 +25,7 @@ The full checklist is part 2 of `ha-design-review`. A run that exits 0 is record
 
 - The run checks texts and console errors only. It cannot see a letter cut off, a title pushed out of a card or a missing button. You must look.
 - Look at the phone screenshot, not only desktop, and zoom into the card you changed (crop and enlarge 3-5x with Pillow). Both the desktop view at 1x and a quick glance at the whole page hid the clipped subtitle once.
-- `scripts/probe.sh "<exact text>" [width]` (after `npm run e2e`) opens the bedroom dashboard at 3x, finds every element with that text through shadow roots and reports each ancestor that clips it, by its box or by a rounded corner. It exits 1 on a clip and saves a crop to `preview/out/e2e/probe.png`. Use it as the failing reproduction for a visual bug and as proof after the fix; then still look at the crop.
+- `scripts/probe.sh "<exact text>" [width]` (after `run.sh`) opens the bedroom dashboard at 3x, finds every element with that text through shadow roots and reports each ancestor that clips its glyphs (a `Range` over the text, not the element box), by its box or by a rounded corner (the radius clamped as CSS renders it). The geometry is tested in `scripts/e2e/clip-geometry.test.ts`. It exits 1 on a clip and saves a crop to `preview/out/e2e/probe.png`. Use it as the failing reproduction for a visual bug and as proof after the fix; then still look at the crop.
 - The live HA is not covered by any of this. After a deploy say plainly that only the test HA was seen, and ask for a screenshot of the live card if it matters.
 
 ## Theme tour

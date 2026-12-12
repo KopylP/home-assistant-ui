@@ -1,8 +1,10 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { chromium, type Page } from 'playwright'
+import type { Page } from 'playwright'
+import { launchChromium } from './browser'
 import { openHa } from '../ha-ws'
 import { DASHBOARDS } from '../dashboards'
 import { login, waitForHa } from './ha-auth'
+import { waitUntilSettled } from './settle'
 import { EXPECT_TEXT, OVERVIEW_TEXT, SCENARIOS, WIDTHS } from './scenarios'
 
 const base = process.env.HA_URL ?? 'http://localhost:8123'
@@ -80,6 +82,8 @@ const hassTokens = JSON.stringify({
 // Tapping a switch that never confirms: the UI flips at once, then falls back with a "no response" hint.
 async function checkUnconfirmedTap(page: Page, problems: string[]) {
   try {
+    // The pending tap lives in the page: tap only after HA's one-time reload, or the reload wipes it.
+    await waitUntilSettled(page)
     const tile = page.locator('button-card').filter({ hasText: 'Торшер' }).first()
 
     await tile.waitFor({ timeout: 45000 })
@@ -102,7 +106,7 @@ const initScript = (value: string) => {
   localStorage.setItem('defaultPanel', '"lovelace"')
 }
 
-const browser = await chromium.launch()
+const browser = await launchChromium()
 const problems: string[] = []
 
 // A fresh Home Assistant keeps sending first visits to its auto-generated Home dashboard for the first

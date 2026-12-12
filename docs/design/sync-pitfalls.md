@@ -41,6 +41,7 @@ row and, first, its check.
 | R4 | A deployed artifact is renamed (theme `spalnia-dark`, bundle `spalnia-ui.js`) | A dead resource or theme stays in HA | Reuse or remove the old entry in the deploy; record a `Contract changes` entry with the migration | `scripts/deploy.ts` (old resource reused), `write-changelog` |
 | R5 | The live snapshot in `fixtures/live/` is older than the live HA | Parity tests pass against an outdated oracle | Refresh it after a deliberate live change (`ha-pull-from-live` step 4); it stays git-ignored | parity tests in `dashboards/bedroom.test.ts`, `theme/build-theme.test.ts` |
 | R6 | Deploying a tree that did not pass e2e | What is live was never rendered anywhere | A deploy needs a passing e2e run on exactly that tree | `verification-guard.sh` |
+| R7 | The e2e check taps before Home Assistant's one-time reload of a freshly opened page (2026.2 and later) | The pending tap is wiped; the timeout hint never shows and the run fails for no product reason | A check that depends on page memory first waits for the page to settle | `scripts/e2e/settle.ts` in `run.ts` and `probe.ts` |
 
 ## Known gaps
 

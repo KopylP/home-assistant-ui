@@ -1,5 +1,5 @@
 import { mkdirSync } from 'node:fs'
-import { chromium } from 'playwright'
+import { launchChromium } from './browser'
 import { login, waitForHa } from './ha-auth'
 
 // Theme tour: opens the main Home Assistant screens in the test HA (theme already set as the default by the
@@ -96,7 +96,7 @@ const hassTokens = JSON.stringify({
 
 mkdirSync(out, { recursive: true })
 
-const browser = await chromium.launch()
+const browser = await launchChromium()
 const context = await browser.newContext({ viewport: size, locale: 'uk-UA' })
 
 await context.addInitScript((v: string) => { localStorage.setItem('hassTokens', v); localStorage.setItem('defaultPanel', '"lovelace"') }, hassTokens)

@@ -978,7 +978,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:0f064704adaa74c5daef614b193fbf48a3b55463fd9f5846c7f04d94bf6c2863
+  content_hash: sha256:cdaaed60783ac13ec828e26694296e8ce6f9ce49c00beb0e6a1c8aeeebcb2457
 - kind: project-relative
   target: claude
   value: .claude/skills/ha-e2e/scripts/clean.sh
@@ -990,13 +990,22 @@ deployments:
   content_hash: sha256:52b818dc153e4f83f88cd077bda194db7bf7077d7984c4ac331b6dbcc307bec4
 - kind: project-relative
   target: claude
+  value: .claude/skills/ha-e2e/scripts/native.sh
+  runtime: null
+  scope: project
+  owners:
+  - .
+  active_owner: .
+  content_hash: sha256:bc2efbb1d1ae53b1ef11d53909591b146b0cde74a2ada60143fbaada65b08b28
+- kind: project-relative
+  target: claude
   value: .claude/skills/ha-e2e/scripts/probe.sh
   runtime: null
   scope: project
   owners:
   - .
   active_owner: .
-  content_hash: sha256:82a791429417a2744012285ec0777abc537ded616cecb968de9594c64a61ed16
+  content_hash: sha256:56fdbb29231dd3e4b0ca323c2116e9fad71660bf4d772284d69bbba762b5dcb2
 - kind: project-relative
   target: claude
   value: .claude/skills/ha-e2e/scripts/run.sh
@@ -1005,7 +1014,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:180ca69a17b642922616e1d1303b91335171ba01bf8757da283195438e35acd6
+  content_hash: sha256:cfb4cc9382a6f61d926cbf376f83d3745d4956954e7415cb53c3eb3d64224b7a
 - kind: project-relative
   target: claude
   value: .claude/skills/ha-pull-from-live
@@ -1676,6 +1685,7 @@ local_deployed_files:
 - .claude/skills/ha-e2e
 - .claude/skills/ha-e2e/SKILL.md
 - .claude/skills/ha-e2e/scripts/clean.sh
+- .claude/skills/ha-e2e/scripts/native.sh
 - .claude/skills/ha-e2e/scripts/probe.sh
 - .claude/skills/ha-e2e/scripts/run.sh
 - .claude/skills/ha-pull-from-live
@@ -1739,10 +1749,11 @@ local_deployed_file_hashes:
   .claude/skills/ha-deploy/scripts/preflight.sh: sha256:f46857d111192a44c5ce5ae7838dd9f4e7efb7b5f2e781c96046b81cebbbe32c
   .claude/skills/ha-deploy/scripts/rollback.sh: sha256:b591baf476a9844920a805e16fcf262e4b1d0b3cb2bfd97922983e06910aec78
   .claude/skills/ha-design-review/SKILL.md: sha256:50fd3a65d6f3d7309e7c8eeb828244394245acfed54eead2368008ee14e3b239
-  .claude/skills/ha-e2e/SKILL.md: sha256:0f064704adaa74c5daef614b193fbf48a3b55463fd9f5846c7f04d94bf6c2863
+  .claude/skills/ha-e2e/SKILL.md: sha256:cdaaed60783ac13ec828e26694296e8ce6f9ce49c00beb0e6a1c8aeeebcb2457
   .claude/skills/ha-e2e/scripts/clean.sh: sha256:52b818dc153e4f83f88cd077bda194db7bf7077d7984c4ac331b6dbcc307bec4
-  .claude/skills/ha-e2e/scripts/probe.sh: sha256:82a791429417a2744012285ec0777abc537ded616cecb968de9594c64a61ed16
-  .claude/skills/ha-e2e/scripts/run.sh: sha256:180ca69a17b642922616e1d1303b91335171ba01bf8757da283195438e35acd6
+  .claude/skills/ha-e2e/scripts/native.sh: sha256:bc2efbb1d1ae53b1ef11d53909591b146b0cde74a2ada60143fbaada65b08b28
+  .claude/skills/ha-e2e/scripts/probe.sh: sha256:56fdbb29231dd3e4b0ca323c2116e9fad71660bf4d772284d69bbba762b5dcb2
+  .claude/skills/ha-e2e/scripts/run.sh: sha256:cfb4cc9382a6f61d926cbf376f83d3745d4956954e7415cb53c3eb3d64224b7a
   .claude/skills/ha-pull-from-live/SKILL.md: sha256:6e55b0be97408d8a97444a9c20dd5718ce61a857dbbb03948b63c76a7863ba1c
   .claude/skills/ha-pull-from-live/scripts/drift.sh: sha256:3d823f2b70dc001331523b67f72e6161ec2c2540f9863b463460a9ff480ce8e9
   .claude/skills/ha-sync-review/SKILL.md: sha256:acd8a0f3bb9111df7f7ce21ea20c81c74f8068333ad0ec6cd8a3cbcfabc87968
