@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { bedroom } from '../dashboards/bedroom'
+import { bedroom, buildDashboards } from '../dashboards/bedroom'
 import { createRuntime } from './runtime'
 
 function collectTemplates(value: unknown, out: string[] = []): string[] {
@@ -30,12 +30,13 @@ function fakeHass() {
       'input_boolean.disco_mode': fakeState('on'),
       'input_select.disco_effect': fakeState('Хвиля'),
       'input_number.disco_speed': fakeState('4'),
+      'light.workroom_lightbox': fakeState('off'),
     } as Record<string, { state: string; attributes: Record<string, unknown> }>,
     callService: (...args: unknown[]) => void calls.push(args),
   }
 }
 
-test('every template in the bedroom dashboard evaluates against a fake hass without throwing', () => {
+test.each(Object.entries(buildDashboards()))('every template in the %s dashboard evaluates against a fake hass without throwing', (_key, dashboard) => {
   const hass = fakeHass()
   const card = { _config: {} }
   const store: Record<string, string> = {}
@@ -44,7 +45,7 @@ test('every template in the bedroom dashboard evaluates against a fake hass with
     NocturneUI: createRuntime({ storage: { getItem: (k) => store[k] ?? null, setItem: (k, v) => void (store[k] = v) }, fallback: ['light.b1'] }),
   }
 
-  const templates = collectTemplates(bedroom.views)
+  const templates = collectTemplates(dashboard.views)
 
   expect(templates.length).toBeGreaterThan(40)
 
@@ -67,12 +68,12 @@ test('tapping the torchere through its own template calls the switch service onc
   expect(hass.calls).toEqual([['switch', 'turn_on', { entity_id: 'switch.smart_plug_mini' }]])
 })
 
-test('templates do not throw when the bundle failed to load', () => {
+test('templates of every managed dashboard do not throw when the bundle failed to load', () => {
   const hass = fakeHass()
   const card = { _config: {} }
   ;(globalThis as any).window = { NocturneUI: undefined }
 
-  for (const template of collectTemplates(bedroom.views)) {
+  for (const template of Object.values(buildDashboards()).flatMap((dashboard) => collectTemplates(dashboard.views))) {
     const run = new Function('hass', 'states', template.slice(3, -3))
 
     expect(() => run.call(card, hass, hass.states), template.slice(0, 120)).not.toThrow()

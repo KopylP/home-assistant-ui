@@ -7,11 +7,11 @@ out="${1:-$(mktemp -d)}"; mkdir -p "$out"
 run_logged "build" npm run build
 npm run --silent pull-from-live | tee "$out/summary.txt"
 
-# key:storage-file pairs, keep in step with scripts/dashboards.ts
-for pair in bedroom-room:lovelace.bedroom lovelace:lovelace.lovelace; do
-  key="${pair%%:*}"; storage="${pair##*:}"
+# The managed dashboards come from scripts/dashboards.ts, the list the build and the deploy use.
+npx --no-install tsx scripts/list-dashboards.ts | while read -r key storage; do
   grep -q "^$key: DRIFT" "$out/summary.txt" || continue
-  ssh "${HA_SSH_HOST:-root@homeassistant.local}" "cat /config/.storage/$storage" | python3 -c 'import json,sys; print(json.dumps(json.load(sys.stdin)["data"]["config"], indent=2, sort_keys=True, ensure_ascii=False))' > "$out/$key.live.json"
+  # -n: ssh must not read the dashboard list from the loop's stdin.
+  ssh -n "${HA_SSH_HOST:-root@homeassistant.local}" "cat /config/.storage/$storage" | python3 -c 'import json,sys; print(json.dumps(json.load(sys.stdin)["data"]["config"], indent=2, sort_keys=True, ensure_ascii=False))' > "$out/$key.live.json"
   python3 -c 'import json,sys; print(json.dumps(json.load(open(sys.argv[1])), indent=2, sort_keys=True, ensure_ascii=False))' "dist/dashboards/$key.json" > "$out/$key.built.json"
   diff -u "$out/$key.live.json" "$out/$key.built.json" > "$out/$key.diff.patch" || true
   echo "saved $out/$key.{live,built}.json and $key.diff.patch ($(wc -l < "$out/$key.diff.patch") diff lines)"
