@@ -64,6 +64,9 @@ npm run e2e         # needs Docker; screenshots land in preview/out/e2e/
 | `npm run deploy -- --dry-run` | Prints the deploy plan and touches nothing |
 | `npm run pull-from-live` | Read-only drift check of the live dashboards against the build |
 | `npm run ha-check` | Read-only check that the HA connection and token work |
+| `bash .claude/skills/sdlc/scripts/gate.sh` | The verification gate: tests, typecheck, build, raw colors, then e2e (`--no-e2e` to skip it) |
+| `bash .claude/skills/check-before-pr/scripts/check.sh` | The pre-push check: the gate without e2e, the changelog rules, hook tests, forbidden files |
+| `npx tsx scripts/changelog.ts validate` | Checks `CHANGELOG.md` against the `write-changelog` rules |
 
 ## Project structure
 
@@ -78,14 +81,23 @@ assets/       SVG artwork with {{placeholder}} colors
 scripts/      build, deploy, drift check, preview and the e2e runner
 docker/       throwaway test Home Assistant and the Playwright runner image
 fixtures/     optional, git-ignored local snapshot of your live config for parity tests
-docs/         design specs and plans (docs/superpowers/)
-.claude/      project skills for Claude Code (lifecycle, scaffolding, deploy)
+docs/         design system, sync pitfalls, ADRs, lessons, specs and plans (docs/README.md)
+.claude/      Claude Code skills (lifecycle, scaffolding, deploy) and the hooks that enforce the process
+CHANGELOG.md  what changed on the dashboards, per deploy
 ```
+
+## Development process
+
+Every change follows the `sdlc` skill (`.claude/skills/sdlc/SKILL.md`): design against the
+[design system](docs/design/design-system.md), test first, the verification gate, a look at the phone screenshots, a review of the
+[synchronization pitfalls](docs/design/sync-pitfalls.md), docs, a [changelog](CHANGELOG.md) entry and, for a hard-to-reverse choice,
+an [ADR](docs/adr/README.md). Hooks in `.claude/hooks/` enforce the rules and ask before anything writes to the live Home Assistant.
 
 ## Testing
 
 - **Unit tests** cover the theme, behaviors, views, components and dashboards. `bundle/smoke.test.ts` evaluates every card
-  template against a fake `hass`. If you keep a snapshot of your live config in `fixtures/live/` (git-ignored), extra parity
+  template of every managed dashboard against a fake `hass`. `dashboards/sync.test.ts` checks that the dashboards, the bundle and the
+  test Home Assistant agree, and `theme/contrast.test.ts` holds the contrast pairs of the design system. If you keep a snapshot of your live config in `fixtures/live/` (git-ignored), extra parity
   tests check that the built dashboards match it in card order, entity, name and tap action; without it they are skipped.
 - **End-to-end** (`npm run e2e`) starts the official Home Assistant image with template entities driven by
   `input_boolean`s, deploys `dist/` into it through the same websocket code as the real deploy, and opens the dashboard at
@@ -104,6 +116,7 @@ Deploys write to a live Home Assistant, so they are gated:
    HA_MANUAL_APPROVED=1 npm run deploy
    ```
 
+After a successful run the deploy renames `## [Unreleased]` in `CHANGELOG.md` to its version; commit that.
 Each deploy backs up `/config/.storage/lovelace*` to `/config/.storage/backup-<version>/` first, bumps the bundle's resource
 version so browsers drop their cache, and never restarts Home Assistant. A failed HA call aborts the deploy. Dashboards are
 stored in HA, so manual edits in its UI are overwritten by the next deploy.

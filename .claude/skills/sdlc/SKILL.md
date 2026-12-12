@@ -1,27 +1,83 @@
 ---
 name: sdlc
-description: Use when starting or finishing any change in this repo - a new card, behavior, layout or theme change, a bug fix, a refactor, a review, or a deploy to Home Assistant - and when unsure which checks must pass before calling work done.
+description: Use when starting, continuing or finishing any change in this repo - a new card, behavior, layout or theme change, a bug fix, a refactor, a review, or a deploy to Home Assistant - and when unsure which checks must pass before calling work done.
 ---
 
 # Development lifecycle (SDLC)
 
-The project follows the superpowers workflow. Invoke the named superpowers skill at each stage; this file only adds what is specific to this repo. Project skills (`ha-add-component`, `ha-add-behavior`, ...) carry the how-to for each kind of change.
+The roadmap from an idea to a change that is live in Home Assistant. Each phase names the skill or page that holds the details, so this
+page stays short. Preparing is not deploying: you stop at a pushed branch. Merging and deploying need the owner's go.
 
-## Stages
+Skills named `superpowers:<name>` come from the superpowers plugin. Where one disagrees with this repo, this repo wins: work on the branch
+you are given (a worktree only for large, risky work), finish with `check-before-pr`, and ask the owner only what phase 2 says. If the
+plugin is not installed (a cloud session), follow the phase as written here. The hooks in `.claude/hooks/` enforce the rules marked (hook).
 
-1. **Brainstorm** (`superpowers:brainstorming`) before any new feature, component or behavior change. Ask only what the user alone can decide. A trivial fix skips this.
-2. **Spec and plan** (`superpowers:writing-plans`) for multi-step work. Specs go to `docs/superpowers/specs/`, plans to `docs/superpowers/plans/`, named `YYYY-MM-DD-<topic>-design.md` / `YYYY-MM-DD-<topic>.md`, and are committed. Put a "Review Focus" list of edge cases in the plan. When the work deviates, append a "Deviations" section instead of leaving the plan stale.
-3. **Isolate** (`superpowers:using-git-worktrees`) when the work is large or risky; small changes stay on a branch off `main`. Never work on `main` directly.
-4. **Test first** (`superpowers:test-driven-development`). Write the failing test, watch it fail, then implement. The scaffolds (`bash .claude/skills/ha-add-component/scripts/new.sh` and its siblings) create the red test for you. Use `superpowers:systematic-debugging` for any bug or unexpected failure: find the cause before fixing, and prove it with a reproduction (a unit test or an e2e scenario). For a visual bug (clipped, hidden, misplaced) the reproduction is the clip probe or a zoomed phone screenshot (`ha-e2e`), taken before any CSS change. Measure the element and its clipping ancestors first; do not try values until it looks right. One measured hypothesis per change, and if a fix does not show up in the zoomed screenshot, go back to measuring.
-5. **Implement** with `superpowers:executing-plans`, or `superpowers:subagent-driven-development` / `superpowers:dispatching-parallel-agents` for independent tasks. Behavior stays in `behaviors/`, values in `tokens/`, cards in `components/` (see `CLAUDE.md`).
-6. **Verify** (`superpowers:verification-before-completion`): run `bash .claude/skills/sdlc/scripts/gate.sh`. It runs `npm test`, `npm run typecheck`, `npm run build` and then the e2e check (`ha-e2e`, needs Docker). Read the e2e screenshots: the phone one, zoomed on the changed card (the gate does not detect clipped or hidden content, see `ha-e2e`). Fix every line of `preview/out/e2e/problems.txt`, and only then say the work is done. Report failures with their output; never claim a pass you did not see. Use `bash .claude/skills/sdlc/scripts/gate.sh --no-e2e` only for changes that cannot affect what HA renders (docs, skills, tooling), and say so.
-7. **Review** (`superpowers:requesting-code-review`, and `superpowers:receiving-code-review` for the feedback). A fresh agent reviews against the spec and plan; confirmed findings are fixed and the gate is re-run. Run it for features and for anything touching deploy.
-8. **Commit** small, conventional messages (`feat:`, `fix:`, `docs:`, `chore:`), no `Co-Authored-By` or other attribution lines (global rule). Only when asked, or when the user's plan says so. Integrate with `superpowers:finishing-a-development-branch`.
-9. **Deploy** only through `ha-deploy`: e2e green, drift checked with `ha-pull-from-live`, the user's explicit go after they switched Claude Code to manual approval, `HA_MANUAL_APPROVED=1`. Afterwards ask the user to hard-refresh and verify, and re-check drift.
+## Phases
+
+| # | Phase | What to do | Details |
+|---|---|---|---|
+| 1 | **Orient** | Never work on `main` unless the owner says so (hook). Read `docs/lessons.md`; before a card, dashboard, token or icon `docs/design/design-system.md`, before state, bundle or deploy code `docs/design/sync-pitfalls.md` (hook) | `CLAUDE.md`, `docs/README.md` |
+| 2 | **Clarify** | Before a new card, behavior or look: ask what only the owner can decide (which device, what it should show, what must not change). A fully specified fix needs no questions | `superpowers:brainstorming` |
+| 3 | **Decide** | A hard-to-reverse choice gets an ADR before the code | `write-adr` |
+| 4 | **Design** | For anything the owner sees: the states it shows (the state table), phone first, tokens only, 44 px targets, the real Ukrainian strings. For a new look show the owner a screenshot (`npm run preview` or e2e) before building it all | `ha-design-review` (part 1) |
+| 5 | **Plan** | Multi-step work: spec `docs/superpowers/specs/YYYY-MM-DD-<topic>-design.md`, plan `docs/superpowers/plans/YYYY-MM-DD-<topic>.md`, committed. The plan's "Review Focus" lists edge cases and the sync pitfalls it touches; a deviation is appended, never hidden | `superpowers:writing-plans` |
+| 6 | **Build, test first** | The failing test first (the scaffolds of `ha-add-*` create it), then the code (hook: a code commit carries a test). Behavior in `behaviors/`, values in `tokens/`, cards in `components/` | `superpowers:test-driven-development`, `ha-add-*` |
+| 7 | **Verify** | `bash .claude/skills/sdlc/scripts/gate.sh`: tests, typecheck, build, raw colors, then e2e in Docker. Fix every line of `preview/out/e2e/problems.txt`. `--no-e2e` only when nothing HA renders changed, and say so | `superpowers:verification-before-completion`, `ha-e2e` |
+| 8 | **Look** | Judge the screenshots: the phone one zoomed 3x on what changed, every scenario, clip probe on each changed text. A passing gate is not a look | `ha-design-review` (part 2) |
+| 9 | **Sync** | State, taps, the bundle API, the dashboard list or the deploy changed: walk the pitfall register | `ha-sync-review` |
+| 10 | **Document** | Every doc that describes the old behavior is updated in the same commit (hook checks the common ones): see "Documentation is part of done" | below |
+| 11 | **Changelog** | Anything the owner sees or must do: an entry under `## [Unreleased]` (hook) | `write-changelog` |
+| 12 | **Improve** | Turn what this change taught into a hook, a test, a rule, a skill step or a lesson, or say why there is nothing | `docs/lessons.md` |
+| 13 | **Gate** | `check-before-pr`: the script and its judgment questions | `check-before-pr` |
+| 14 | **Review** | Features and anything touching deploy: a fresh agent reviews against the spec and plan; fixed findings re-run the gate | `superpowers:requesting-code-review`, `superpowers:receiving-code-review` |
+| 15 | **Commit and push** | By the rules below; push your branch only (hook) | below |
+| 16 | **Deploy** | Only through `ha-deploy`, with the owner's go after they switched Claude Code to manual approval (hook asks), e2e passed on this exact tree (hook) | `ha-deploy`, `ha-pull-from-live` |
+
+Go back a phase when a later one shows a problem. Do not skip 7, 8, 11, 12 and 13 because a change looks small.
+
+## Bugs
+
+`superpowers:systematic-debugging`: find the cause before fixing, and prove it with a reproduction that fails first (a unit test, an e2e
+scenario). For a visual bug (clipped, hidden, misplaced) the reproduction is the clip probe or a zoomed phone screenshot, taken before any
+CSS change: measure the element and its clipping ancestors, one measured hypothesis per change, and go back to measuring if the fix
+does not show in the zoomed screenshot. A state bug starts at `docs/design/sync-pitfalls.md`: which row is it, and why did its check miss it?
+
+## Documentation is part of done
+
+1. Grep `docs/`, `.claude/skills/`, `CLAUDE.md` and `README.md` for every name you added, renamed or removed (component, function,
+   token, script, dashboard, entity). Each hit is updated or consciously left.
+2. A new component: its row in the components table of `design-system.md` (hook). A new state, token role or size: the matching section there.
+3. A new pitfall or check: its row in `sync-pitfalls.md`. A new dashboard: `README.md` and `CLAUDE.md` (hook), the test HA entities.
+4. A new command or npm script: `README.md` (hook). A new skill: the list in `CLAUDE.md` (hook). A new hook: `.claude/settings.json` (hook).
+5. A decision: an ADR (`write-adr`), its row in `docs/adr/README.md` (hook).
+6. The summary says which documents changed and which were left, and why. "No docs needed" is a claim to justify.
+
+## Commit rules
+
+- One logical change per commit: the code, its tests, docs, changelog entry and ADR together.
+- Message: `type: summary` (`feat`, `fix`, `docs`, `chore`, `refactor`, `test`, `style`, `perf`, `build`), English, up to 72 characters,
+  no trailing period, saying what changed for a reader of the history; a body after a blank line says why (hook).
+- No `Co-Authored-By`, `Claude-Session` or other attribution lines, and no model names (the owner's rule; hook).
+- Trailers say why a rule does not apply, never to skip work it asks for: `No-test: <reason>`, `No-docs: <reason>`, `No-changelog: <reason>`.
+- Stage files by name after `git status`, never `git add -A` / `.` / `-f`, never `commit -a`, `--no-verify` or an amend of a pushed commit (hook).
+- Never commit `.env`, `fixtures/live/`, `secrets.yaml`, `dist/`, `preview/`, tokens or personal data (hook).
+- Code is committed only after the unit gate passed on exactly that tree; a push only after `check-before-pr` passed on it (hook).
+- Commit when the owner asks or the session's workflow requires it. A pull request only when asked (hook asks).
 
 ## Working rules
 
-- Long output (builds, tests, logs, diffs) goes to a temp file; read only what is needed. Subagent reports go to a temp file too and come back as a path plus one line.
-- Never touch the live HA, `secrets.yaml` or the `investlab` integration without the explicit approval flow above. Reading over ssh is fine.
-- No sensitive data in git: tokens live in the git-ignored `.env`; `docker/`, fixtures and screenshots hold only fake or non-secret data.
-- If a step fails twice for the same reason, stop and report instead of retrying blindly.
+- Long output (builds, tests, logs, diffs) goes to a temp file; read only what is needed. Subagent reports come back as a path plus one line.
+- Never touch the live HA, `secrets.yaml` or the `investlab` integration without the approval flow; reading over ssh is fine (hook).
+- If a step fails twice for the same reason, stop and report instead of retrying blindly. Report failures with their output; never claim a pass you did not see.
+
+## Common mistakes
+
+| Mistake | Fix |
+|---|---|
+| "Tests pass, so it looks right" | Phase 8: the phone screenshot at 3x and the clip probe |
+| Only the on and off states designed | Phase 4: every row of the state table |
+| A new `NocturneUI` function used before the bundle has it, or a renamed one | `dashboards/sync.test.ts`; a `Contract changes` entry and a hard refresh |
+| A new entity on a dashboard, not in the test HA | Add it to `docker/ha-config/configuration.yaml` (`sync.test.ts` fails otherwise) |
+| CSS values tried until it looks right | Measure first (clip probe), one hypothesis per change |
+| Deploying with drift unread | `ha-pull-from-live` first, tell the owner what differs |
+| The same correction a second time | Phase 12: promote it to a hook or a test |

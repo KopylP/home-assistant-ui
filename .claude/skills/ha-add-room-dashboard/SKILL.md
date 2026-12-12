@@ -14,7 +14,8 @@ A dashboard is a composition of components in `dashboards/<room>.ts` exporting a
 2. Create `dashboards/<room>.ts` from components only. No hex colors, no JS strings, no style lists in this file (the bedroom test greps for hex).
 3. Register it in `buildDashboards()` keyed by its HA `url_path`, and add it to `DASHBOARDS` in `scripts/dashboards.ts` (build key, HA `urlPath`, storage file; the default dashboard uses `urlPath: null`).
 4. Run `npm test && npm run build`; the dashboard appears as `dist/dashboards/<url_path>.json`.
-5. Deploying is `ha-deploy`.
+5. Same commit: the dashboard list in `README.md` and `CLAUDE.md` (`docs-sync-guard.sh` checks it), every entity it uses in `docker/ha-config/configuration.yaml` (`dashboards/sync.test.ts`), and a `Setup required` changelog entry to create it in HA (`write-changelog`).
+6. Deploying is `ha-deploy`.
 
 ## Notes
 

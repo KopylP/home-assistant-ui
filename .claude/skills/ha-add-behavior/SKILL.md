@@ -5,7 +5,7 @@ description: Use when a card needs logic that today would be a JavaScript string
 
 # Add a behavior
 
-Behavior lives in `behaviors/` as pure TypeScript with tests, is wired in `bundle/runtime.ts`, and is called from cards as `window.NocturneUI.<fn>(...)`.
+Behavior lives in `behaviors/` as pure TypeScript with tests, is wired in `bundle/runtime.ts`, and is called from cards as `window.NocturneUI.<fn>(...)`. Read `docs/design/sync-pitfalls.md` first and run `ha-sync-review` for the change: the `NocturneUI` names are a contract with the dashboards stored in HA (renaming one is a `Contract changes` changelog entry).
 
 ## Steps
 

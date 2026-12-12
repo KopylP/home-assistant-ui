@@ -5,6 +5,8 @@ description: Use when adding a new Home Assistant card or tile to the dashboard 
 
 # Add a component
 
+Read `docs/design/design-system.md` first and run part 1 of `ha-design-review` (purpose, states, tokens, targets, text) before the code.
+
 A component is a typed function in `components/` returning a `CardConfig` (a `custom:button-card` or native card). Dashboards only compose components; they hold no styles and no JS.
 
 ## Steps
@@ -14,7 +16,8 @@ A component is a typed function in `components/` returning a `CardConfig` (a `cu
 2. Create `components/<name>.ts`. Props are a typed object. Colors, radii and spacing come from `tokens/index.ts` (add a token there if one is missing, see `ha-change-theme-token`). Build style lists with `entries()` from `components/panel.ts`.
 3. Runtime logic goes through `window.NocturneUI.*` via `ui()` / `js()` from `components/js.ts`. If the logic does not exist yet, use `ha-add-behavior` first.
 4. Custom artwork goes in `assets/icons/` (see `ha-add-icon`).
-5. Use the component in a dashboard under `dashboards/`, then run `npm test` (the parity and `bundle/smoke.test.ts` tests evaluate every `[[[ ]]]` template against a fake hass) and `npm run typecheck`.
+5. Add its row to the components table in `docs/design/design-system.md` (`docs-sync-guard.sh` checks it). Every entity it uses must exist in `docker/ha-config/configuration.yaml` (`dashboards/sync.test.ts`).
+6. Use the component in a dashboard under `dashboards/`, then run `npm test` (the parity and `bundle/smoke.test.ts` tests evaluate every `[[[ ]]]` template against a fake hass) and `npm run typecheck`.
 
 ## Rules
 

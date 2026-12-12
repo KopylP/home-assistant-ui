@@ -20,6 +20,8 @@ The fast, Docker-free renderer (`npm run preview`) uses fake HA stubs and misses
 
 ## Judging what the screenshots show
 
+The full checklist is part 2 of `ha-design-review`. A run that exits 0 is recorded by `verification-recorder.sh`; a deploy needs one on the same tree.
+
 - The run checks texts and console errors only. It cannot see a letter cut off, a title pushed out of a card or a missing button. You must look.
 - Look at the phone screenshot, not only desktop, and zoom into the card you changed (crop and enlarge 3-5x with Pillow). Both the desktop view at 1x and a quick glance at the whole page hid the clipped subtitle once.
 - `scripts/probe.sh "<exact text>" [width]` (after `npm run e2e`) opens the bedroom dashboard at 3x, finds every element with that text through shadow roots and reports each ancestor that clips it, by its box or by a rounded corner. It exits 1 on a clip and saves a crop to `preview/out/e2e/probe.png`. Use it as the failing reproduction for a visual bug and as proof after the fix; then still look at the crop.
