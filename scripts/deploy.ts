@@ -1,5 +1,6 @@
 import { execFileSync } from 'node:child_process'
-import { readFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
+import { stampUnreleased } from './changelog'
 import { assertApproved, planDeploy } from './deploy-plan'
 import { DASHBOARDS } from './dashboards'
 import { withHa } from './ha-ws'
@@ -39,4 +40,8 @@ await withHa(async (call) => {
   await call({ type: 'call_service', domain: 'frontend', service: 'reload_themes' })
 })
 
+// The changelog names what went live by the same version as the backup, so a rollback target can be found by its entries.
+writeFileSync('CHANGELOG.md', stampUnreleased(readFileSync('CHANGELOG.md', 'utf8'), version))
+
 console.log(`deployed ${version}; verify visually, backups in /config/.storage/backup-${version}`)
+console.log(`CHANGELOG.md: [Unreleased] is now [${version}] if it existed; commit it (docs: record deploy ${version} in the changelog)`)
