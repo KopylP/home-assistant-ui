@@ -88,8 +88,28 @@ Durations come from `tokens.motion` (fade 650 ms). Motion confirms a change; it 
 
 ## Icons and art
 
-Custom art is an SVG in `assets/icons/` with `{{placeholder}}` colors (`ha-add-icon`); standard icons are `mdi:` names. Glow and
-gradients that apply only when lit belong to the on-only layer.
+Two kinds, `ha-add-icon` for both: standard Material icons for controls and device badges, custom SVG art for the lit objects themselves
+(the torchere lamp, the chandelier).
+
+**Material icons (`mdi:`)**
+
+- A card asks for a role from `assets/mdi.ts` (`mdi.power`), never writes an `mdi:` name; one meaning has one icon on every card, and
+  no two roles share one (`assets/mdi.test.ts`). A new role is a new entry with a comment saying what it means.
+- The e2e run checks every name exists in that Home Assistant's own icon list (`[icons]` problems): a wrong name renders an empty square
+  and logs nothing.
+- The plain variant; an `-outline` one only where a role needs a separate off form, and then both forms are roles.
+- Sizes by the control: 20px in a 38px button, 22px in a 44px round button or badge, 24px in a 48px tile badge. Color `textPrimary` at
+  rest, `onAccent` on an accent fill.
+- An icon never says a state or a name alone: the card's label says the state, and an icon-only control has a `tooltip` or sits on a named card.
+- Overview tabs have titles, never icons (the e2e run checks it).
+
+**Custom SVG art**
+
+- `assets/icons/<name>.svg`, registered in `assets/index.ts` and drawn by `renderIcon`; never an inline SVG in a card.
+- One line, single quotes, one root `<svg>` with a `viewBox` and no fixed size, so it scales with the card and can sit in a card string.
+- Every color is a placeholder fed from tokens (`PLACEHOLDERS`); no hex, `rgb()` or named color; no script, event handler, outside link or text.
+  `assets/index.test.ts` checks all of it.
+- Gradients and glow that apply only when lit belong to the on-only layer (`{{glowLayer}}`). Off-state art is decoration: the state is in text.
 
 ## Rendering traps (button-card)
 

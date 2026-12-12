@@ -1,7 +1,12 @@
 import chandelierSvg from './icons/chandelier.svg'
 import lampSvg from './icons/lamp.svg'
 
-export type IconName = 'lamp' | 'chandelier'
+export const ICON_NAMES = ['lamp', 'chandelier'] as const
+
+export type IconName = (typeof ICON_NAMES)[number]
+
+// The only placeholders an SVG may use; renderIcon fills each from the state and the tokens.
+export const PLACEHOLDERS = ['brass', 'dark', 'glow', 'shade', 'reader', 'glowLayer'] as const
 
 export type IconColors = { warm: string; off: string; dark: string; brass: string; glow: string }
 
@@ -17,7 +22,7 @@ export function renderIcon(name: IconName, state: IconState): string {
 
   if (template === undefined) throw new Error(`Unknown icon: ${name}`)
 
-  const values: Record<string, string> = {
+  const values: Record<(typeof PLACEHOLDERS)[number], string> = {
     brass: state.brass,
     dark: state.dark,
     glow: state.glow,
@@ -26,5 +31,5 @@ export function renderIcon(name: IconName, state: IconState): string {
     glowLayer: state.on ? glowLayer(state.fadeStyle ?? '', state.glow) : '',
   }
 
-  return template.replace(/\{\{(\w+)\}\}/g, (_m, key: string) => values[key] ?? '')
+  return template.replace(/\{\{(\w+)\}\}/g, (_m, key: string) => values[key as keyof typeof values] ?? '')
 }

@@ -798,7 +798,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:bfff82acedd684ad7bab60f06f054c4a2e6eebe708da0ec06ad232bee85e411b
+  content_hash: sha256:fe6109ead5bea36be02729b25936254c203c91262abc49befa61066f14a2421c
 - kind: project-relative
   target: claude
   value: .claude/skills/ha-add-icon/scripts/new.sh
@@ -807,7 +807,7 @@ deployments:
   owners:
   - .
   active_owner: .
-  content_hash: sha256:75858b3071ab4e27137d61abd30394bd8e810ff3432fcc6b0ad21fa3c464b100
+  content_hash: sha256:bd39d1d477bc4391c9c945f2aaeea4a80cf1f672fc300bd0462f2aac3f592e73
 - kind: project-relative
   target: claude
   value: .claude/skills/ha-add-icon/scripts/verify.sh
@@ -1734,8 +1734,8 @@ local_deployed_file_hashes:
   .claude/skills/ha-add-component/SKILL.md: sha256:e0208141f0ff3c26c01c2290e3c83a814db787de64cda85c3f97215ed823b132
   .claude/skills/ha-add-component/scripts/new.sh: sha256:4ee51473cef26f6a664c3dc184a95d535d9beb8f22b457da1962b70115614d66
   .claude/skills/ha-add-component/scripts/verify.sh: sha256:fb685585ca959ef065ca414dac5776be616af56b8cf21a63df378174265b87fe
-  .claude/skills/ha-add-icon/SKILL.md: sha256:bfff82acedd684ad7bab60f06f054c4a2e6eebe708da0ec06ad232bee85e411b
-  .claude/skills/ha-add-icon/scripts/new.sh: sha256:75858b3071ab4e27137d61abd30394bd8e810ff3432fcc6b0ad21fa3c464b100
+  .claude/skills/ha-add-icon/SKILL.md: sha256:fe6109ead5bea36be02729b25936254c203c91262abc49befa61066f14a2421c
+  .claude/skills/ha-add-icon/scripts/new.sh: sha256:bd39d1d477bc4391c9c945f2aaeea4a80cf1f672fc300bd0462f2aac3f592e73
   .claude/skills/ha-add-icon/scripts/verify.sh: sha256:fb685585ca959ef065ca414dac5776be616af56b8cf21a63df378174265b87fe
   .claude/skills/ha-add-room-dashboard/SKILL.md: sha256:52ab656d83dc582b5268c4a5e8fb19c293eb7bdbd04168b2944bbe00da283bac
   .claude/skills/ha-add-room-dashboard/scripts/new.sh: sha256:0cd4cfb45b6ca60368e5357b1653cbd591f34704b7c527c7fa8a2bf05179bce8

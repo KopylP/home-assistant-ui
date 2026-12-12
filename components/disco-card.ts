@@ -1,3 +1,4 @@
+import { mdi } from '../assets/mdi'
 import { DISCO_MODE } from '../behaviors/views'
 import { tokens } from '../tokens/index'
 import { act, guard, q, ui } from './js'
@@ -63,7 +64,7 @@ export function discoCard(p: { effects: string[] }): CardConfig {
             power: {
               do_not_eval: true,
               card: {
-                ...roundButton({ size: 44, background: c.black, icon: 'mdi:disc-player', entity: MODE, tapAction: { action: 'javascript', javascript: act(`toggle(hass, this, [${q(MODE)}])`) } }),
+                ...roundButton({ size: 44, background: c.black, icon: mdi.discoMode, entity: MODE, tapAction: { action: 'javascript', javascript: act(`toggle(hass, this, [${q(MODE)}])`) } }),
                 triggers_update: TRIGGERS,
                 styles: {
                   card: [...entries({ width: '44px', height: '44px', padding: '0', 'border-radius': '50%', border: 'none', 'box-shadow': 'none' }), { background: pick(modeOn, c.accent, c.black) }],

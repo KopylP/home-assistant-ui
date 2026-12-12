@@ -1,3 +1,4 @@
+import { mdi } from '../assets/mdi'
 import { tokens } from '../tokens/index'
 import { ui } from './js'
 import { entries, unavailableState } from './panel'
@@ -10,7 +11,7 @@ export function printerTile(p: { entity: string; name: string }): CardConfig {
     type: 'custom:button-card',
     entity: p.entity,
     name: p.name,
-    icon: 'mdi:printer',
+    icon: mdi.printer,
     show_state: false,
     show_label: true,
     label: ui(`printerLabel(hass, ${JSON.stringify(p.entity)})`),

@@ -1,3 +1,4 @@
+import { mdi } from '../assets/mdi'
 import { chandelier } from '../components/chandelier'
 import { discoCard } from '../components/disco-card'
 import { mediaTile } from '../components/media-tile'
@@ -13,7 +14,7 @@ const DISCO_EFFECTS = ['Хвиля', 'Веселка', 'Диско', 'Вогон
 export const bedroomView = {
   title: 'Спальня',
   path: 'bedroom',
-  icon: 'mdi:bed',
+  icon: mdi.bedroom,
   type: 'sections',
   // Phones stack the sections in this order; tablets and desktops place them side by side.
   max_columns: 3,
@@ -28,7 +29,7 @@ export const bedroomView = {
           square: false,
           cards: [
             switchTile({ entity: 'switch.smart_plug_mini', name: 'Торшер' }),
-            mediaTile({ entity: FREESTYLE, name: 'Freestyle', icon: 'mdi:projector' }),
+            mediaTile({ entity: FREESTYLE, name: 'Freestyle', icon: mdi.projector }),
           ],
         },
         // Under the tiles, so on a tablet the first column is about as tall as the chandelier next to it.

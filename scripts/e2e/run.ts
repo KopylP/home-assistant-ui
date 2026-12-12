@@ -3,6 +3,7 @@ import type { Page } from 'playwright'
 import { launchChromium } from './browser'
 import { openHa } from '../ha-ws'
 import { DASHBOARDS } from '../dashboards'
+import { mdi, mdiNames, missingIcons } from '../../assets/mdi'
 import { login, waitForHa } from './ha-auth'
 import { waitUntilSettled } from './settle'
 import { EXPECT_TEXT, OVERVIEW_TEXT, SCENARIOS, WIDTHS } from './scenarios'
@@ -39,7 +40,7 @@ await openHa({ url: `${base.replace('http', 'ws')}/api/websocket` }, tokens.acce
 
   for (const [key, { urlPath }] of Object.entries(DASHBOARDS)) {
     if (urlPath && !existing.includes(urlPath)) {
-      await call({ type: 'lovelace/dashboards/create', url_path: urlPath, title: key, icon: 'mdi:bed', show_in_sidebar: true, require_admin: false, mode: 'storage' })
+      await call({ type: 'lovelace/dashboards/create', url_path: urlPath, title: key, icon: mdi.bedroom, show_in_sidebar: true, require_admin: false, mode: 'storage' })
     }
 
     await call({ type: 'lovelace/config/save', url_path: urlPath, config: JSON.parse(readFileSync(`dist/dashboards/${key}.json`, 'utf8')) })
@@ -174,6 +175,12 @@ for (const scenario of Object.keys(SCENARIOS).filter((s) => only.length === 0 ||
     await context.close()
   }
 }
+
+// An mdi name HA does not know renders as an empty square and logs nothing: check each against this HA's own icon list.
+const iconList = (await (await fetch(`${base}/static/mdi/iconList.json`)).json()) as { name: string }[]
+const builtNames = mdiNames(Object.keys(DASHBOARDS).map((key) => JSON.parse(readFileSync(`dist/dashboards/${key}.json`, 'utf8'))))
+
+for (const name of missingIcons(builtNames, iconList)) problems.push(`[icons] ${name} is not an icon this Home Assistant knows`)
 
 // The Overview tabs are checked on the saved config: a fresh Home Assistant keeps redirecting /lovelace to
 // its own Home dashboard, so the browser cannot be relied on to show it. One best-effort screenshot per width.

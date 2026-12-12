@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'vitest'
+import { mdi } from '../assets/mdi'
 import { buildDashboards } from '../dashboards/bedroom'
 import { tokens } from '../tokens/index'
 
@@ -30,7 +31,7 @@ const px = (value: unknown) => (typeof value === 'string' && /^\d+px$/.test(valu
 // Known debt in design-system.md: kept until the owner asks for a visual change. A new small control fails.
 const KNOWN_DEBT = [
   (c: Card) => styleOf(c).width === '34px' && (c.icon === '' || c.icon === undefined), // chandelier color shortcuts and color wheel
-  (c: Card) => ['mdi:volume-minus', 'mdi:play-pause', 'mdi:volume-plus'].includes(c.icon as string), // media tile buttons (38px)
+  (c: Card) => ([mdi.volumeDown, mdi.playPause, mdi.volumeUp] as unknown[]).includes(c.icon), // media tile buttons (38px)
 ]
 
 describe('design rules on every managed dashboard', () => {

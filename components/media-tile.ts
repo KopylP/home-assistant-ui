@@ -1,3 +1,4 @@
+import { mdi, type MdiIcon } from '../assets/mdi'
 import { tokens } from '../tokens/index'
 import { act, guard, q, ui } from './js'
 import { entries, unavailableState, unavailableWhen } from './panel'
@@ -11,7 +12,7 @@ const isOn = (entity: string) => `window.NocturneUI.switchOn(hass, this, ${q(ent
 const whenOn = (entity: string, on: string, off: string) => guard(`${isOn(entity)} ? ${q(on)} : ${q(off)}`, q(off))
 
 // The buttons work only while the player is on: off or unavailable, they are dimmed and ignore taps.
-const control = (entity: string, icon: string, action: string): { card: CardConfig } => ({
+const control = (entity: string, icon: MdiIcon, action: string): { card: CardConfig } => ({
   card: {
     ...roundButton({
       size: 38,
@@ -27,7 +28,7 @@ const control = (entity: string, icon: string, action: string): { card: CardConf
   },
 })
 
-export function mediaTile(p: { entity: string; name: string; icon: string }): CardConfig {
+export function mediaTile(p: { entity: string; name: string; icon: MdiIcon }): CardConfig {
   return {
     type: 'custom:button-card',
     entity: p.entity,
@@ -40,9 +41,9 @@ export function mediaTile(p: { entity: string; name: string; icon: string }): Ca
     hold_action: { action: 'more-info' },
     triggers_update: [p.entity],
     custom_fields: {
-      down: control(p.entity, 'mdi:volume-minus', 'volume_down'),
-      play: control(p.entity, 'mdi:play-pause', 'media_play_pause'),
-      up: control(p.entity, 'mdi:volume-plus', 'volume_up'),
+      down: control(p.entity, mdi.volumeDown, 'volume_down'),
+      play: control(p.entity, mdi.playPause, 'media_play_pause'),
+      up: control(p.entity, mdi.volumeUp, 'volume_up'),
     },
     state: [unavailableState({ img_cell: true })],
     styles: {

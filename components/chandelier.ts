@@ -1,3 +1,4 @@
+import { mdi } from '../assets/mdi'
 import { renderIcon } from '../assets/index'
 import { tokens } from '../tokens/index'
 import { act, guard, ui } from './js'
@@ -107,7 +108,7 @@ export function chandelier(p: { group: string }): CardConfig {
                 ...roundButton({
                   size: 44,
                   background: c.black,
-                  icon: 'mdi:power',
+                  icon: mdi.power,
                   tapAction: { action: 'javascript', javascript: act('groupToggle(hass, this)') },
                 }),
                 triggers_update: 'all',
@@ -139,7 +140,7 @@ export function chandelier(p: { group: string }): CardConfig {
           type: 'tile',
           entity: p.group,
           name: 'Яскравість',
-          icon: 'mdi:brightness-6',
+          icon: mdi.brightness,
           state_content: 'brightness',
           tap_action: { action: 'none' },
           features: [{ type: 'light-brightness' }, { type: 'light-color-temp' }],

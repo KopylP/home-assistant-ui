@@ -1,3 +1,4 @@
+import type { MdiIcon } from '../assets/mdi'
 import { tokens } from '../tokens/index'
 import { entries } from './panel'
 import type { CardConfig } from './types'
@@ -8,7 +9,7 @@ export function roundButton(p: {
   size: number
   background: string
   iconColor?: string
-  icon?: string
+  icon?: MdiIcon
   tapAction: CardConfig
   extra?: Record<string, string>
   entity?: string
