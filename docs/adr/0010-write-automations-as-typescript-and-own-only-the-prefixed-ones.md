@@ -1,6 +1,6 @@
 # Write automations as TypeScript and own only the prefixed ones
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-12
 - Deciders: owner
 
